@@ -1,0 +1,16 @@
+Building Atlas MCP
+
+Atlas UI, normalizer and validation lineage:
+- building-ledger-html skill, author 송영주, MIT license, as supplied in the local project context.
+- The generic MCP packaging, local workspace, storage and interoperability layer were developed for this independent distribution.
+
+Third-party runtime dependency:
+- MCP Python SDK (mcp), installed separately by pip according to pyproject.toml. Its own license applies.
+
+Public data source:
+- Korean Ministry of Land / building HUB data accessed through https://mcp.gomdori.app/archhub.
+- This distribution contains no government certificate, actual building bundle, personal investigation record, credentials or provider API key.
+- Public-data use conditions and upstream service availability are separate from this software license. No exclusive rights to public records or laws are claimed.
+
+Safety:
+- Preparation recommendations are not statutory equipment determinations, professional certification, compliance approval, disposition or emergency instructions.

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.sqlite*
+*.db*
+dist/
+build/
+exports/
+mcp-client.json

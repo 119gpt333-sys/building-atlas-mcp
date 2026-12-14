@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "building-atlas-mcp"
+version = "0.3.18"
+description = "Local-first Korean building-register atlas and evidence-grounded inspection workspace over MCP"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Building Atlas contributors"}]
+dependencies = ["mcp>=1.30,<2"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent", "Topic :: Office/Business"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "build>=1.2,<2"]
+
+[project.scripts]
+building-atlas-mcp = "building_atlas_mcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/building_atlas_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "pyproject.toml", "README.md", "LICENSE", "NOTICE"]
+exclude = ["**/__pycache__/**", "**/*.pyc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
