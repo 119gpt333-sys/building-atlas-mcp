@@ -1,7 +1,7 @@
 """Read-only official incident evidence; similarity is never building identity.
 
 Importable inside building_atlas_mcp or as a sibling module with Atlas installed.
-Only explicit, observed source taxonomy mappings are enabled. No fuzzy use joins.
+Observed taxonomy tuples and explicit recorded terms only. No fuzzy use joins.
 """
 import asyncio
 import copy
@@ -26,6 +26,23 @@ USE_MAP = {
     'retail': (('소매점',), ('생활서비스', '일상서비스', '일반상점')),
 }
 CLASS_FIELDS = ('fcltPlcLclsfNm', 'fcltPlcMclsfNm', 'fcltPlcSclsfNm')
+# Literal local comparisons, not guessed large/middle/small taxonomy tuples.
+# A supported comparison can legitimately return zero records in the query.
+LOCAL_USE_TERMS = {
+    'church': ('교회',),
+    'performance_venue': ('공연장', '기타공연장'),
+    'cultural_assembly': ('문화및집회시설', '문화집회시설'),
+    'religious_facility': ('종교시설',),
+}
+
+
+def _matches_use(use, record):
+    if use['classification'] is not None:
+        return use['classification'] == [record.get(k) for k in CLASS_FIELDS]
+    comparison = use.get('local_comparison')
+    return bool(comparison and any(
+        isinstance(record.get(field), str) and re.sub(r'\s+', '', record[field]) in comparison['terms']
+        for field in comparison['fields']))
 
 def _tokens(value):
     return {t.strip() for t in re.split(r'[(),，、/·]|\s+및\s+', value) if t.strip()}
@@ -59,6 +76,15 @@ def build_use_evidence(bundle, building_pk):
         tokens = set().union(*(_tokens(v) for v in fields.values()))
         ancillary = any(t in fields['기타용도'] for t in ('주차장', '계단실', '기계실', '보일러실'))
         keys = [] if ancillary else [key for key, (aliases, _) in USE_MAP.items() if tokens.intersection(aliases)]
+        if not ancillary:
+            local_tokens = set().union(*(_tokens(re.sub(r'\s+', '', v)) for v in fields.values()))
+            local_keys = [key for key, terms in LOCAL_USE_TERMS.items() if local_tokens.intersection(terms)]
+            # Parent labels must not broaden a known subtype to other facilities.
+            if 'church' in local_keys and 'religious_facility' in local_keys:
+                local_keys.remove('religious_facility')
+            if 'performance_venue' in local_keys and 'cultural_assembly' in local_keys:
+                local_keys.remove('cultural_assembly')
+            keys.extend(local_keys)
         medical = set(keys).intersection({'clinic', 'hospital', 'dental_hospital'})
         conflict = bool(medical and (len(medical) > 1 or any(t in tokens for t in ('동물병원', '요양병원', '정신병원', '치과의원', '한의원', '한방병원'))))
         if conflict:
@@ -67,9 +93,14 @@ def build_use_evidence(bundle, building_pk):
             result.append({'source_type': source_type, 'floor_row': index,
                            'floor_label': row.get('층번호명', ''), 'use_key': key,
                            'source_fields': fields.copy(),
-                           'classification': list(USE_MAP[key][1]) if key else None,
+                           'classification': list(USE_MAP[key][1]) if key in USE_MAP else None,
                            'status': 'mapped' if key else 'unsupported_use',
-                           'reason': 'explicit_taxonomy_analogy' if key else ('conflicting_medical_labels' if conflict else 'ancillary_or_mixed_space' if ancillary else 'no_validated_crosswalk')})
+                           'reason': 'explicit_recorded_term_analogy' if key in LOCAL_USE_TERMS else 'explicit_taxonomy_analogy' if key else ('conflicting_medical_labels' if conflict else 'ancillary_or_mixed_space' if ancillary else 'no_validated_crosswalk')})
+            if key in LOCAL_USE_TERMS:
+                result[-1]['local_comparison'] = {
+                    'fields': list(CLASS_FIELDS[1:]) if key in ('cultural_assembly', 'religious_facility') else ['fcltPlcSclsfNm'],
+                    'terms': list(LOCAL_USE_TERMS[key]), 'operator': 'exact_without_whitespace',
+                }
     return result
 
 ENDPOINT = 'https://mcp.bigdata-119.kr/'
@@ -90,7 +121,7 @@ LIMITS = [
 
 
 def _candidate(record, uses):
-    matches = [u for u in uses if u['classification'] == [record.get(k) for k in CLASS_FIELDS]]
+    matches = [u for u in uses if _matches_use(u, record)]
     if not matches:
         return None
     checks = []
@@ -258,7 +289,7 @@ async def fetch_incidents(bundle, building_pk, year: int, *, call=None, max_reco
             result['status'] = 'ok' if result['candidates'] else 'no_match'
         for use in uses:
             if use['status'] == 'mapped':
-                count = sum(use['classification'] == [r.get(k) for k in CLASS_FIELDS] for r in records)
+                count = sum(_matches_use(use, r) for r in records)
                 use.update(match_count=count, match_status=('matched' if count else ('no_match' if result['coverage']['complete'] else 'incomplete')))
 
     try:

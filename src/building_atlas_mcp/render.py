@@ -59,8 +59,8 @@ def render(bundle: dict, case: dict | None = None, fire_packs: list | None = Non
               '__ATLAS_ENRICHMENT_JSON__': _json(enrichments),
               '__ATLAS_ENRICHMENT_SCRIPT__': (ASSETS / 'enrichment.js').read_text(encoding='utf-8'),
               '__ATLAS_FIRE_CATALOG__': _json(default_pack({'source_sha256':'0'*64,'queried_at':'1970-01-01','sources':[]},'file-local','candidate')['equipment']),
-              '__ATLAS_WORKSPACE_CSS__': (ASSETS / 'workspace.css').read_text(encoding='utf-8'),
-              '__ATLAS_FIRE_SCRIPT__': (ASSETS / 'fire.js').read_text(encoding='utf-8'),
+              '__ATLAS_WORKSPACE_CSS__': (ASSETS / 'workspace.css').read_text(encoding='utf-8') + (ASSETS / 'lessons.css').read_text(encoding='utf-8') + (ASSETS / 'public.css').read_text(encoding='utf-8') + (ASSETS / 'facade.css').read_text(encoding='utf-8'),
+              '__ATLAS_FIRE_SCRIPT__': (ASSETS / 'facade.js').read_text(encoding='utf-8') + '\n' + (ASSETS / 'public.js').read_text(encoding='utf-8') + '\n' + (ASSETS / 'lessons.js').read_text(encoding='utf-8') + '\n' + (ASSETS / 'fire.js').read_text(encoding='utf-8'),
               '__ATLAS_CASE_JSON__': _json(case),
               '__ATLAS_VALIDATOR_SCRIPT__': (ASSETS / 'studio_data.js').read_text(encoding='utf-8')}
     for key in values:

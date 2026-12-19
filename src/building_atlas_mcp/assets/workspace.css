@@ -137,3 +137,44 @@
   #fire-priority .fire-advisory-card .priority-installation-basis {order:2}
   .floor-layout {grid-template-columns:minmax(0,1fr)}
 }
+
+@media screen{.atlas-work-scope{display:grid;gap:6px;padding:14px 16px;margin:12px 0;border:1px solid #b7d4e4;border-radius:12px;background:#edf6fd;color:#143c59}.atlas-work-scope label{font-size:15px;font-weight:800}.atlas-work-scope select{display:block;width:min(100%,460px);max-width:100%;min-height:44px;margin:5px 0;padding:6px 10px;background:white;border:1px solid #99b9ce;border-radius:7px;font:inherit;color:#16374f}.atlas-work-scope p{margin:0;color:#145d4e;font-size:15px;font-weight:700}.atlas-work-scope small{color:#36536c}.atlas-work-scope select:focus-visible{outline:3px solid #177358;outline-offset:2px}}
+@media screen{.atlas-observation-label{font-size:14px;font-weight:700;color:#36546c;margin:.65rem 0}.atlas-observation-queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}.atlas-observation-queue button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;min-width:0;min-height:48px;padding:9px 11px;border:1px solid #c8dce7;border-radius:9px;background:#fff;color:#224866;font:inherit;font-size:14px;font-weight:700;word-break:keep-all;cursor:pointer}.atlas-observation-queue button strong{font-variant-numeric:tabular-nums;color:#36546c}.atlas-observation-queue button[aria-pressed="true"]{background:#e4f5ee;color:#064f3d;border:2px solid #138064;padding:8px 10px}.atlas-observation-queue button:focus-visible{outline:3px solid #2360a4;outline-offset:2px}@media(max-width:600px){.atlas-observation-queue{grid-template-columns:repeat(2,minmax(0,1fr))}}}
+
+@media screen{
+ .atlas-record-intro{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
+ .atlas-record-intro h3{margin:0}
+ .atlas-record-jump{min-height:44px;border:1px solid #a8c8df;color:#174b77;background:#eff7ff;font-weight:700}
+ .atlas-record-editor{margin:20px 0 0;padding:14px;border:1px solid #b7d4cb;border-radius:12px;background:#f3faf7;color:#18384d}
+ .atlas-record-editor h4{margin:0;scroll-margin-top:20px;font-size:18px}
+ .atlas-record-editor h4:focus-visible,.atlas-record-jump:focus-visible{outline:3px solid #177358;outline-offset:3px;border-radius:4px}
+ .atlas-record-editor>label{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 12px 4px 0;max-width:100%}
+ .atlas-record-editor select{min-height:44px;max-width:100%}
+ .atlas-record-editor textarea{box-sizing:border-box}
+}
+
+@media screen{
+ .atlas-record-identity{display:inline-block;max-width:100%;box-sizing:border-box;margin:8px 0 2px;padding:5px 9px;border-radius:6px;background:#e3f1f8;color:#174362;font-weight:700;overflow-wrap:anywhere}
+ .atlas-record-back{min-height:44px;margin-top:12px;background:#fff;border:1px solid #a8c8df;color:#174b77}
+ .atlas-record-back:focus-visible{outline:3px solid #177358;outline-offset:3px}
+ .atlas-record-intro{scroll-margin-top:20px}
+}
+
+@media screen{
+ .atlas-record-sequence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;padding:10px;border:1px solid #b9d6de;border-radius:9px;background:#f7fbfd}
+ .atlas-record-sequence .atlas-record-position{grid-column:1/-1;margin:0;color:#204e69;font-size:14px;font-weight:700}
+ .atlas-record-sequence button{min-width:0;min-height:44px;color:#174b77;border:1px solid #a8c8df;background:white}
+ .atlas-record-sequence button:disabled{color:#536878;background:#eaf0f4;cursor:default}
+ .atlas-record-sequence button:focus-visible{outline:3px solid #177358;outline-offset:2px}
+}
+
+@media screen{
+ .atlas-linked-notice:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:12px;border:1px solid #b9d6de;border-radius:9px;background:#edf7fb;color:#173f56}
+ .atlas-linked-notice p{flex:1 1 240px;margin:0;line-height:1.5}
+ .atlas-linked-notice button{min-height:44px;border:1px solid #a8c8df;background:white;color:#174b77}
+ .atlas-linked-notice button:focus-visible{outline:3px solid #177358;outline-offset:2px}
+}
+
+@media screen{
+ .atlas-record-editor .atlas-linked-notice:not([hidden]){margin:12px 0 0}
+}

@@ -55,7 +55,7 @@ def validate(bundle):
  if not titles:errors.append('표제부 미확보')
  if len(set(pks))!=len(pks) or any(not p.isdigit() for p in pks):errors.append('표제부 PK 누락·중복')
  if any((r.get('대장구분코드명'),r.get('대장종류코드명')) not in {('일반','일반건축물'),('집합','표제부')} for r in titles):errors.append('지원범위 아님: 일반/일반건축물 또는 집합/표제부만 출력 가능')
- if any(r.get('대장구분코드명')=='집합' for r in titles):warnings.append('집합건축물 표제부·층별 공용 참고자료입니다. 전유부·소유권은 미조회이며 호별 권리를 확인하지 않습니다.')
+ if any(r.get('대장구분코드명')=='집합' for r in titles):warnings.append('집합건축물의 기본 6종 자료에는 전유부가 포함되지 않습니다. 전유부는 출처 탭의 추가 조회 결과를 확인하세요. 소유권과 호별 권리는 확인하지 않습니다.')
  floors=groups.get('층별개요',[])
  for r in floors:
   if r.get('관리건축물대장PK') not in pks:errors.append('층별개요: 표제부에 없는 PK')
@@ -77,6 +77,10 @@ def validate(bundle):
    comparisons.append({'check':'총괄 연면적 vs 표제부 연면적 단순합','recorded':str(a),'comparison':str(b),'same':a==b,'note':'산정범위·부속건축물 중복 가능성 별도 확인, 원천값 변경 없음'})
    if a!=b:warnings.append('총괄 연면적과 동별 단순합 차이: 산정범위 확인 필요')
   except (KeyError,InvalidOperation):warnings.append('연면적 검산 불가: 원천값 미제공·비수치')
+ if 'public_ledger' in bundle:
+  from .public_ledger import verify
+  try:verify(bundle)
+  except (KeyError,AttributeError,TypeError,ValueError,IndexError):errors.append('추가 공공자료의 주소·원문·조회 범위 또는 해시 불일치')
  return {'passed':not errors,'errors':sorted(set(errors)),'warnings':list(dict.fromkeys(warnings)),'comparisons':comparisons,'normalized_sources_sha256':canonical_hash(sources)}
 def main():
  p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);a=p.parse_args()

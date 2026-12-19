@@ -1,2 +1,2 @@
 """Building Atlas MCP: local data, explicit provenance, no automatic legal findings."""
-__version__ = "0.3.18"
+__version__ = "0.4.0"

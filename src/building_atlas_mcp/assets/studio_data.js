@@ -6,17 +6,18 @@ const stable=v=>JSON.stringify(sort(v));
 function sort(v){if(Array.isArray(v))return v.map(sort);if(v&&typeof v==='object'){const o={};Object.keys(v).sort().forEach(k=>{if(k==='__proto__'||k==='constructor'||k==='prototype')throw Error('지원하지 않는 객체 키');o[k]=sort(v[k])});return o}return v}
 async function digest(v){if(!globalThis.crypto?.subtle)throw Error('이 브라우저에서 해시 검증을 사용할 수 없습니다. 최신 Chrome 또는 Edge로 열어주세요.');const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable(v)));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const norm=v=>String(v||'').trim().replace(/\s+/g,' ');
-function parse(text){
+function parse(text,permit=false){
+ const pk=permit?'관리허가대장PK':'관리건축물대장PK';
  if(typeof text!=='string')throw Error('원문 형식 오류');
- const n=text.trim().match(/^\[NOT_FOUND\] 건축물대장 '([^'\n]+)' 결과 없음 \(sigungu=(\d{5}), bdong=(\d{5})\)/);
- if(n){if(text.trim()!==n[0]+NF)throw Error('빈 결과 응답 형식 변경');return {type:n[1],total:0,page:1,rows:[],region:[n[2],n[3]]}}
+ const n=(permit?text.trim().replace(/^\[NOT_FOUND\] 건축인허가 /,'[NOT_FOUND] 건축물대장 '):text.trim()).match(/^\[NOT_FOUND\] 건축물대장 '([^'\n]+)' 결과 없음 \(sigungu=(\d{5}), bdong=(\d{5})\)/);
+ if(n){if(text.trim()!==(permit?n[0].replace('건축물대장','건축인허가'):n[0])+NF)throw Error('빈 결과 응답 형식 변경');return {type:n[1],total:0,page:1,rows:[],region:[n[2],n[3]]}}
  const m=text.match(/유형=(.*?) · 전체 ([\d,]+)건 · page=(\d+)/);if(!m||/오류|요청 실패|에러|error|exception/i.test(text))throw Error('원문 메타데이터 누락 또는 조회 오류');
  const out={type:m[1],total:Number(m[2].replaceAll(',','')),page:Number(m[3]),rows:[]};
  if(out.total===0){if(!/^\s*(?:총\s*0건\n)?유형=[^\n]+ · 전체 0건 · page=\d+\n(?:조회 결과가 없습니다\.?|데이터가 없습니다\.?|총 0건)(?:\n출처: [^\n]+)?\s*$/.test(text))throw Error('0건 응답에 행이 있거나 형식이 모순됩니다.');return out}
- const lines=text.split(/\r?\n/),hi=lines.findIndex(s=>s.includes('관리건축물대장PK'));if(hi<0)throw Error('관리 식별자 열 없음');
+ const lines=text.split(/\r?\n/),hi=lines.findIndex(s=>s.includes(pk));if(hi<0)throw Error('관리 식별자 열 없음');
  const header=lines[hi],tokens=[...header.matchAll(/내진 설계 적용 여부|\S+/g)],names=tokens.map(m=>m[0]);if(new Set(names).size!==names.length)throw Error('중복 헤더');
  const ends=tokens.map(m=>Array.from(header.slice(0,m.index+m[0].length)).length),starts=[0,...ends.slice(0,-1).map(n=>n+1)];
- for(const line of lines.slice(hi+1)){if(!line.trim()){if(out.rows.length)break;else continue}if(line.startsWith('출처:'))break;const chars=Array.from(line);if(chars.length>ends.at(-1)||ends.slice(0,-1).some(e=>e<chars.length&&chars[e]!==' '))throw Error('원문 열 경계 불일치');const row={};names.forEach((k,i)=>row[k]=chars.slice(starts[i],ends[i]).join('').trim());if(!/^\d+$/.test(row['관리건축물대장PK']||''))throw Error('관리 식별자 오류');out.rows.push(row)}
+ for(const line of lines.slice(hi+1)){if(!line.trim()){if(out.rows.length)break;else continue}if(line.startsWith('출처:'))break;const chars=Array.from(line);if(chars.length>ends.at(-1)||ends.slice(0,-1).some(e=>e<chars.length&&chars[e]!==' '))throw Error('원문 열 경계 불일치');const row={};names.forEach((k,i)=>row[k]=chars.slice(starts[i],ends[i]).join('').trim());if(!/^\d+$/.test(row[pk]||''))throw Error('관리 식별자 오류');out.rows.push(row)}
  if(!out.rows.length)throw Error('원문 행 누락');return out;
 }
 async function validate(b){
@@ -29,7 +30,39 @@ async function validate(b){
  const addr=label+' '+input[2]+(input[3]?'-'+input[3]:'')+'번지';if(norm(b.resolved_address)!==addr)throw Error('확정 주소 불일치');
  for(const s of b.sources){if(!Array.isArray(s.rows)||!Number.isInteger(s.total)||s.total!==s.rows.length||!Array.isArray(s.pages)||!s.pages.length||new Set(s.pages).size!==s.pages.length)throw Error(s.type+': 원천·건수 오류');const rows=[];for(let i=0;i<s.pages.length;i++){const p=parse(s.pages[i]);if(p.type!==s.type||p.total!==s.total||p.page!==i+1||(s.pages.length>1&&!p.rows.length))throw Error(s.type+': 페이지·유형·총건수 불일치');if(p.region&&(p.region[0]!==region.sigungu_code||p.region[1]!==region.bdong_code))throw Error('빈 결과 지역 불일치');rows.push(...p.rows)}if(stable(rows)!==stable(s.rows)||new Set(rows.map(stable)).size!==rows.length)throw Error(s.type+': 원문 대응 오류');for(const row of rows){if(Object.values(row).some(v=>typeof v!=='string')||norm(row['대지위치'])!==addr||row['대지구분코드']!=='0'||!/^\d+$/.test(row['번']||'')||!/^\d+$/.test(row['지']||'')||Number(row['번'])!==Number(region.bun)||Number(row['지'])!==Number(region.ji||'0'))throw Error('원천 주소 불일치')}}
  const titles=b.sources.find(s=>s.type==='표제부').rows,pks=titles.map(r=>r['관리건축물대장PK']);if(!titles.length||new Set(pks).size!==pks.length||titles.some(r=>!((r['대장구분코드명']==='일반'&&r['대장종류코드명']==='일반건축물')||(r['대장구분코드명']==='집합'&&r['대장종류코드명']==='표제부'))))throw Error('일반/일반건축물 또는 집합/표제부 확인 필요');const totals=b.sources.find(s=>s.type==='총괄표제부').rows;if(totals.length>1)throw Error('총괄표제부 복수');const all=new Set([...pks,...totals.map(r=>r['관리건축물대장PK'])]);for(const s of b.sources)if(s.rows.some(r=>!all.has(r['관리건축물대장PK'])))throw Error('연결되지 않은 관리 식별자');if(b.sources.find(s=>s.type==='층별개요').rows.some(r=>!pks.includes(r['관리건축물대장PK'])))throw Error('층별 식별자 불일치');
+ if('public_ledger' in b)await verifyPublic(b,titles);
  return true;
 }
-window.AtlasData={validate,parse,stable,digest};
+const books=new WeakMap();
+async function verifyPublic(b,titles){
+ const check=x=>{if(!x)throw Error('추가 공공자료의 주소·원문·조회 범위 또는 해시 불일치')};
+ const d=b.public_ledger, spec=[['ledger','기본개요'],['permit','기본개요']];
+ if(titles.some(r=>r['대장구분코드명']==='집합'))spec.push(['ledger','전유부'],['ledger','전유공용면적']);
+ check(d&&Object.keys(d).length===4&&d.base===b.source_sha256&&typeof d.queried_at==='string'&&Number.isFinite(Date.parse(d.queried_at))&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(d.queried_at)&&new Date(d.queried_at.slice(0,10)).toISOString().slice(0,10)===d.queried_at.slice(0,10));
+ check(Array.isArray(d.items)&&stable(d.items.map(i=>[i.kind,i.type]))===stable(spec));
+ check(d.sha256===await digest({base:d.base,queried_at:d.queried_at,items:d.items}));
+ const tables=d.items.map(item=>{
+  const {pages,status,type,kind}=item,permit=kind==='permit',rows=[];
+  check(Object.keys(item).length===4&&Array.isArray(pages));
+  if(['failed','rejected','limit'].includes(status)){check(!pages.length);return rows}
+  check(pages.length>0&&pages.length<=100&&new Set(pages).size===pages.length);
+  let count;
+  pages.forEach((text,i)=>{
+   const p=parse(text,permit);count??=p.total;
+   check(p.type===type&&p.page===i+1&&p.total===count&&(p.rows.length||(!count&&pages.length===1)));
+   if(p.region)check(p.region[0]===b.region.sigungu_code&&p.region[1]===b.region.bdong_code);
+   rows.push(...p.rows);
+  });
+  check(count===rows.length&&status===(count?'ok':'empty')&&new Set(rows.map(stable)).size===count);
+  if(type!=='전유공용면적')check(new Set(rows.map(r=>r[permit?'관리허가대장PK':'관리건축물대장PK'])).size===count);
+  for(const r of rows){
+   check(norm(r['대지위치'])===norm(b.resolved_address)&&r['대지구분코드']==='0');
+   for(const [k,q] of [['번','bun'],['지','ji']])check(/^\d{1,4}$/.test(r[k])&&Number(r[k])===Number(b.region[q]||0));
+   if(type!=='기본개요')check(r['대장구분코드명']==='집합'&&r['대장종류코드명']==='전유부');
+  }
+  return rows;
+ });
+ books.set(b,tables);
+}
+window.AtlasData={validate,parse,stable,digest,publicTables:b=>books.get(b)};
 })();

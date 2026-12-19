@@ -1,0 +1,10 @@
+
+.case-lessons{color:#173653;overflow-wrap:anywhere;word-break:keep-all}
+.case-lessons h3{color:#154781;break-after:avoid}
+.case-lessons .case-check b{color:#00675c}
+.case-lessons a{color:#134fa7;text-decoration:underline}
+.case-lessons p{margin:.25em 0}
+.case-lessons .case-source,.case-lessons .case-scope,.case-lessons .case-check span{color:#405770}
+.case-lessons article{break-inside:avoid;border-top:1px solid #c6d9df}
+@media screen{.case-lessons{margin:16px 0;padding:clamp(12px,2vw,24px);border:1px solid #c6d9df;border-radius:12px;background:white;font:17px/1.6 'Malgun Gothic',sans-serif}.case-lessons h3{font-size:21px;margin:14px 0 8px}.case-lessons h3:first-child{margin-top:0}.case-lessons article{padding:12px 0}.case-lessons .case-check{padding:12px;background:#eff9f7}.case-lessons summary{cursor:pointer;color:#154781;font-weight:600}.case-lessons .case-source,.case-lessons .case-scope,.case-lessons .case-check span{font-size:15px}}
+@media print{.fire-inspection-report .case-lessons{font:10pt/1.38 'Malgun Gothic',sans-serif;break-inside:auto}.fire-inspection-report .case-lessons article{padding:2mm 0}.fire-inspection-report .case-lessons p{margin:1mm 0}.fire-inspection-report .case-lessons h3{font-size:12pt;margin:2mm 0}.fire-inspection-report .case-lessons .case-source{font-size:9pt}}

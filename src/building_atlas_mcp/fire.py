@@ -68,10 +68,10 @@ def validate_pack(pack, bundle, snapshot_id=None):
         if 'priority_analysis' in pack:
             a=pack['priority_analysis']
             if type(a['schema_version']) is not int or a['schema_version']!=1 or not text(a['selection_basis']):raise ValueError('Invalid priority schema/basis')
-            if not isinstance(a['selected'],list) or len(a['selected'])!=5:raise ValueError('Exactly five priority items required')
+            if not isinstance(a['selected'],list) or not 5<=len(a['selected'])<=10:raise ValueError('Five to ten authored priority items required')
             seen=set(); ranks=set()
             for item in a['selected']:
-                if not text(item['equipment_id']) or item['equipment_id'] not in ids or item['equipment_id'] in seen or type(item['rank']) is not int or item['rank'] not in range(1,6) or item['rank'] in ranks or not text(item['reason']):raise ValueError('Invalid priority identity/rank/reason')
+                if not text(item['equipment_id']) or item['equipment_id'] not in ids or item['equipment_id'] in seen or type(item['rank']) is not int or item['rank'] not in range(1,len(a['selected'])+1) or item['rank'] in ranks or not text(item['reason']):raise ValueError('Invalid priority identity/rank/reason')
                 if 'summary' in item:
                     s=item['summary']
                     if not isinstance(s,dict) or set(s)!={'name','basis','check'} or any(not text(s[k]) or len(s[k])>limit or any(c in s[k] for c in '\r\n\u2028\u2029') for k,limit in (('name',40),('basis',90),('check',90))):raise ValueError('Invalid priority summary')

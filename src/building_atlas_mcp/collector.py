@@ -13,13 +13,13 @@ def address_parts(address):
  if not m or re.search(r'산\s*\d',address):raise ValueError('일반 지번주소가 필요합니다. 도로명·산번지·동호수 직접조회는 미지원입니다.')
  return m[2],m[3] or ''
 
-async def collect_pages(call,base,typ,page_size=100):
+async def collect_pages(call,base,typ,page_size=100,*,kind='ledger'):
  rows=[];pages=[];total=None;chars=0
  for page in range(1,101):
-  raw=await call('building_data',dict(base,kind='ledger',type_name=typ,max_rows=page_size,page=page))
+  raw=await call('building_data',dict(base,kind=kind,type_name=typ,max_rows=page_size,page=page))
   chars+=len(raw)
   if chars>MAX_CHARS:raise ValueError('원천자료 크기 안전상한 초과')
-  p=parse_table(raw)
+  p=parse_table(raw,permit=kind=='permit')
   if p.get('format')=='typed-not-found-v1' and any(p[k]!=base.get(k) for k in ('sigungu_code','bdong_code')):raise ValueError('빈 결과 지역코드 불일치')
   if p['type']!=typ or p['page']!=page:raise ValueError('응답 유형·페이지 불일치')
   if total is None:total=p['total']
@@ -30,6 +30,29 @@ async def collect_pages(call,base,typ,page_size=100):
    return {'type':typ,'total':total,'rows':rows,'pages':pages,'parser':p['format']}
   if not p['rows']:raise ValueError('전체건수 도달 전 빈 페이지')
  raise ValueError('페이지 안전상한 초과')
+
+async def supplement(call,b):
+ from .public_ledger import requested, checked_rows
+ items=[]
+ # Bound collection cost; never export a truncated or mismatched page set.
+ budget=min(2*1024*1024,8*1024*1024-len(json.dumps(b,ensure_ascii=False).encode())-32768)
+ for kind,typ in requested(b):
+  item={'kind':kind,'type':typ,'status':'failed','pages':[]}
+  try:
+   src=await asyncio.wait_for(collect_pages(call,b['region'],typ,kind=kind),15)
+   got={**item,'pages':src['pages'],'status':'ok' if src['total'] else 'empty'}
+   size=len(json.dumps(got,ensure_ascii=False).encode())
+   if size>budget:
+    item['status']='limit'
+   else:
+    checked_rows(got,b)
+    item=got
+    budget-=size
+  except (ValueError,TypeError,KeyError):item['status']='rejected'
+  except Exception:pass  # optional source unavailable; no server error text in files
+  items.append(item)
+ extra={'base':b['source_sha256'],'queried_at':datetime.now(timezone.utc).isoformat(),'items':items}
+ b['public_ledger']={**extra,'sha256':canonical_hash(extra)}
 
 async def lookup(address):
  from mcp import ClientSession
@@ -63,6 +86,14 @@ async def lookup(address):
     if len(candidates)!=1:raise ValueError('지역 후보가 하나가 아닙니다. 시·군·구·동을 명확하게 입력하세요.')
     _,sigungu,bdong=candidates[0];base={'sigungu_code':sigungu,'bdong_code':bdong,'bun':bun,'ji':ji}
     sources=[await collect_pages(call,base,t) for t in TYPES]
+    b=core_bundle(address,base,region,sources)
+    await supplement(call,b)
+    b["facade_search"] = await facade_search(b)
+ return b
+
+from .facade import search as facade_search
+
+def core_bundle(address,base,region,sources):
  titles=next(s['rows'] for s in sources if s['type']=='표제부')
  b={'schema_version':1,'input_address':address,'resolved_address':titles[0].get('대지위치','') if titles else '', 'queried_at':datetime.now(timezone.utc).isoformat(),'region':base,'endpoint':ENDPOINT,'sources':sources,'region_response':region}
  b['source_sha256']=canonical_hash({'region_response':region,'sources':[{'type':s['type'],'pages':s['pages']} for s in sources]})

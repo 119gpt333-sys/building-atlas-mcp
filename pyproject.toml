@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "building-atlas-mcp"
-version = "0.3.18"
+version = "0.4.0"
 description = "Local-first Korean building-register atlas and evidence-grounded inspection workspace over MCP"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -57,7 +57,9 @@ class AtlasService:
  async def lookup(self,address):
   from .collector import lookup
   b=await lookup(address)
-  return self.import_bundle(b)
+  from .public_ledger import summary
+  extra=summary(b) if 'public_ledger' in b else {}
+  return {**self.import_bundle(b),**extra}
  async def prepare_inspection(self,address):
   """Address-only workflow: live lookup, unknown-state cases, real Atlas HTML."""
   from .collector import address_parts
@@ -71,12 +73,13 @@ class AtlasService:
   for row in titles:
    pk=row['관리건축물대장PK'];entry={'building_pk':pk,'name':row.get('동명칭') or row.get('건물명') or pk,'case_id':None,'artifact':None}
    try:
+    entry['incident_review']=self.inspect_plan(sid,pk)['incident_review']
     case=self.create_case(sid,pk,'화재안전조사 준비');entry['case_id']=case['id']
     entry['artifact']=self.export_html(sid,case['id'])
    except (ValueError,OSError) as e:errors.append({'building_pk':pk,'case_id':entry['case_id'],'error':str(e)})
    results.append(entry)
   paths=[r['artifact']['path'] for r in results if r['artifact']]
-  return {'status':'completed' if not errors else 'partial' if paths else 'failed','requested_address':address,'query_address':normalized,'resolved_address':b['resolved_address'],'snapshot_id':sid,'building_count':len(titles),'prepared_count':len(paths),'results':results,'html_paths':paths,'html_path':paths[0] if len(titles)==1 and paths else None,'case_id':results[0]['case_id'] if len(titles)==1 else None,'defaults':{'installation':'unknown','performance':'unknown','reviewed':False},'legal_status':'not_determined','errors':errors,'notes':['공통 조사준비 권고와 원천 대장입니다. 실제 설치·작동·법적 의무는 미확인입니다.','한 주소에 여러 동이 있으면 동별 조사 건과 HTML을 생성합니다.','반복 실행은 새 조사 건을 만듭니다. 일부 실패 시 반환된 case_id로 이어서 처리하고 완료라고 보고하지 마세요.']}
+  return {'status':'completed' if not errors else 'partial' if paths else 'failed','incident_review_status':'pending' if paths else 'not_started',**({'public_ledger_summary':snapshot['public_ledger_summary']} if 'public_ledger_summary' in snapshot else {}),'requested_address':address,'query_address':normalized,'resolved_address':b['resolved_address'],'snapshot_id':sid,'building_count':len(titles),'prepared_count':len(paths),'results':results,'html_paths':paths,'html_path':paths[0] if len(titles)==1 and paths else None,'case_id':results[0]['case_id'] if len(titles)==1 else None,'defaults':{'installation':'unknown','performance':'unknown','reviewed':False},'legal_status':'not_determined','errors':errors,'notes':['공통 조사준비 권고와 원천 대장입니다. 실제 설치·작동·법적 의무는 미확인입니다.','한 주소에 여러 동이 있으면 동별 조사 건과 HTML을 생성합니다.','반복 실행은 새 조사 건을 만듭니다. 일부 실패 시 반환된 case_id로 이어서 처리하고 완료라고 보고하지 마세요.']}
  def get_fire_pack(self,snapshot_id,building_pk):
   from .fire import default_pack
   b=self.get_snapshot(snapshot_id)
@@ -86,7 +89,11 @@ class AtlasService:
  def list_snapshots(self,limit=50):return self.store.list_snapshots(limit)
  def list_cases(self,limit=50):return self.store.list_cases(limit)
  def get_snapshot(self,snapshot_id):return self.store.get_snapshot(snapshot_id)
- def inspect_plan(self,snapshot_id,building_pk):return build_plan(self.get_snapshot(snapshot_id),building_pk)
+ def inspect_plan(self,snapshot_id,building_pk):
+  from .incident_review import review
+  plan=build_plan(self.get_snapshot(snapshot_id),building_pk)
+  plan['incident_review']=review(snapshot_id,plan,self.get_enrichment(snapshot_id,building_pk))
+  return plan
  def create_case(self,snapshot_id,building_pk,title='현장 조사'):
   if not isinstance(title,str) or not title.strip() or len(title)>200:raise ValueError('조사 제목은 1~200자입니다.')
   plan=self.inspect_plan(snapshot_id,building_pk)
