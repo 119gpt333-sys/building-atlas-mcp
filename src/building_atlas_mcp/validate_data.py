@@ -77,6 +77,10 @@ def validate(bundle):
    comparisons.append({'check':'총괄 연면적 vs 표제부 연면적 단순합','recorded':str(a),'comparison':str(b),'same':a==b,'note':'산정범위·부속건축물 중복 가능성 별도 확인, 원천값 변경 없음'})
    if a!=b:warnings.append('총괄 연면적과 동별 단순합 차이: 산정범위 확인 필요')
   except (KeyError,InvalidOperation):warnings.append('연면적 검산 불가: 원천값 미제공·비수치')
+ if 'arch_context' in bundle:
+  from .arch_bridge import verify_context
+  try:verify_context(bundle)
+  except (ValueError,TypeError,KeyError,AttributeError,IndexError):errors.append('ArchHub 참고자료의 결속·형식 또는 해시 불일치')
  if 'public_ledger' in bundle:
   from .public_ledger import verify
   try:verify(bundle)

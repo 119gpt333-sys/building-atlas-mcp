@@ -11,8 +11,8 @@ def main(argv=None):
  s.add_parser('serve',help='MCP stdio 서버 시작 (기본 명령)')
  s.add_parser('config',help='현재 Python 경로의 MCP 연결 예시 JSON 출력. 실제 클라이언트 설정은 변경하지 않음.')
  s.add_parser('doctor',help='설치·저장·지원범위 확인. 원격 연결 성공 판정 아님.')
- q=s.add_parser('prepare',help='주소만으로 안전조사용 준비자료·조사 건·아틀라스 HTML 생성');q.add_argument('address')
- q=s.add_parser('lookup');q.add_argument('address')
+ q=s.add_parser('prepare',help='주소만으로 안전조사용 준비자료·조사 건·아틀라스 HTML 생성');q.add_argument('address');q.add_argument('--arch-mode',choices=['off','auto','full'],default='auto')
+ q=s.add_parser('lookup');q.add_argument('address');q.add_argument('--arch-mode',choices=['off','auto','full'],default='auto')
  q=s.add_parser('import-bundle');q.add_argument('file',type=Path)
  q=s.add_parser('import-fire-pack');q.add_argument('file',type=Path)
  q=s.add_parser('get-fire-pack');q.add_argument('snapshot_id');q.add_argument('building_pk')
@@ -36,8 +36,8 @@ def main(argv=None):
  service=AtlasService(a.data_dir)
  try:
   if a.command=='doctor':result=service.status()
-  elif a.command=='prepare':result=asyncio.run(service.prepare_inspection(a.address))
-  elif a.command=='lookup':result=asyncio.run(service.lookup(a.address))
+  elif a.command=='prepare':result=asyncio.run(service.prepare_inspection(a.address,a.arch_mode))
+  elif a.command=='lookup':result=asyncio.run(service.lookup(a.address,a.arch_mode))
   elif a.command=='import-bundle':
    if a.file.stat().st_size>8*1024*1024:raise ValueError('8MB 반입 상한 초과')
    result=service.import_bundle(json.loads(a.file.read_text(encoding='utf-8')))
@@ -47,7 +47,7 @@ def main(argv=None):
   elif a.command=='get-fire-pack':result=service.get_fire_pack(a.snapshot_id,a.building_pk)
   elif a.command=='enrich':result=asyncio.run(service.enrich(a.snapshot_id,a.building_pk,a.incident_year,a.law_as_of))
   elif a.command=='get-enrichment':result=service.get_enrichment(a.snapshot_id,a.building_pk)
-  elif a.command=='list':result={'snapshots':service.list_snapshots(),'cases':service.list_cases()}
+  elif a.command=='list':result={'retrieval_notice':'저장본 · queried_at 기준, 새 조회 아님','snapshots':service.list_snapshots(),'cases':service.list_cases()}
   elif a.command=='plan':result=service.inspect_plan(a.snapshot_id,a.building_pk)
   elif a.command=='create-case':result=service.create_case(a.snapshot_id,a.building_pk,a.title)
   elif a.command=='case':result=service.get_case(a.case_id)
@@ -68,6 +68,6 @@ def main(argv=None):
     else:subprocess.run(['xdg-open',target],check=True)
   print(json.dumps(result,ensure_ascii=False,indent=2))
  except (ValueError,OSError,ConnectionError,TimeoutError) as e:
-  print(json.dumps({'error':str(e),'cached_result_substituted':False},ensure_ascii=False),file=sys.stderr);raise SystemExit(1)
+  print(json.dumps({'error':str(e),'cached_result_substituted':False,**(e.details() if hasattr(e,'details') else {})},ensure_ascii=False),file=sys.stderr);raise SystemExit(1)
 
 if __name__=='__main__':main()

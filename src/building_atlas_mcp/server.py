@@ -39,9 +39,9 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   return service.get_enrichment(snapshot_id,building_pk)
  @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
  @inspection_rules
- async def atlas_prepare_inspection(address:str)->dict:
-  """주소만으로 안전조사용 준비자료를 만듭니다. ‘방화동 830-1 안전조사용 준비자료 만들어줘’ 등 짧은 요청의 기본 도구. 실조회→원천검증→동별 조사 건→설치·성능 미확인 초기화→빌딩 아틀라스 HTML 내보내기를 한 번에 수행합니다. 도구순서·관리PK·HTML 형식을 사용자에게 요구하지 마세요. 반복 호출은 새 조사 건 생성; partial/failed는 숨기지 않습니다."""
-  return await service.prepare_inspection(address)
+ async def atlas_prepare_inspection(address:str,arch_mode:str="auto")->dict:
+  """arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 주소만으로 안전조사용 준비자료를 만듭니다. ‘방화동 830-1 안전조사용 준비자료 만들어줘’ 등 짧은 요청의 기본 도구. 실조회→원천검증→동별 조사 건→설치·성능 미확인 초기화→빌딩 아틀라스 HTML 내보내기를 한 번에 수행합니다. 도구순서·관리PK·HTML 형식을 사용자에게 요구하지 마세요. 반복 호출은 새 조사 건 생성; partial/failed는 숨기지 않습니다."""
+  return await service.prepare_inspection(address,arch_mode)
  @server.tool(annotations=write)
  def atlas_import_fire_pack(pack:dict)->dict:
   """공식근거 작성자 검토팩 저장. schema_version=1, snapshot_id/source_sha256/building_pk 결속, revision은 이전+1. 원천·기존 조사 건은 변경하지 않음. 설치의무 자동판정 아님."""
@@ -56,9 +56,9 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   return service.status()
  @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
  @inspection_rules
- async def atlas_lookup(address:str)->dict:
-  """일반 지번주소를 공개 건축HUB MCP에서 실조회·검증하여 로컬 불변 조회본으로 저장합니다. 기본개요·필지 인허가와 집합건물의 전유부·전유공용면적을 추가 조회합니다. 필지 허가는 동별 허가로 간주하지 마세요. 주소 외 조사기록은 전송하지 않습니다. 장애를 빈 결과·캐시로 대체하지 않습니다."""
-  return await service.lookup(address)
+ async def atlas_lookup(address:str,arch_mode:str="auto")->dict:
+  """arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 일반 지번주소를 공개 건축HUB MCP에서 실조회·검증하여 로컬 불변 조회본으로 저장합니다. 기본개요·필지 인허가와 집합건물의 전유부·전유공용면적을 추가 조회합니다. 필지 허가는 동별 허가로 간주하지 마세요. 주소 외 조사기록은 전송하지 않습니다. 장애를 빈 결과·캐시로 대체하지 않습니다."""
+  return await service.lookup(address,arch_mode)
  @server.tool(annotations=write)
  def atlas_import_bundle(bundle:dict)->dict:
   """보존한 6종 대장 bundle을 원문·주소·해시·PK까지 재검증해 가져옵니다. 임의 HTML·경로는 받지 않습니다."""
@@ -66,11 +66,11 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
  @server.tool(annotations=read)
  def atlas_list_snapshots(limit:int=50)->list[dict]:
   """현재 사용자의 보존 조회본 목록. 조회일과 현재 상태를 혼동하지 마세요."""
-  return service.list_snapshots(limit)
+  return [dict(item,retrieval_notice='저장본 · queried_at 기준, 새 조회 아님') for item in service.list_snapshots(limit)]
  @server.tool(annotations=read)
  def atlas_get_snapshot(snapshot_id:str)->dict:
   """조회본의 원천 6종·관리PK·수집시각·검증결과와 추가 자료(public_ledger가 있는 경우)를 읽습니다. 추가 자료는 기본개요 관리상위건축물대장PK로 표제부를 대조하며 전유부 PK·층·호가 맞는 면적만 사용합니다."""
-  return service.get_snapshot(snapshot_id)
+  return {**service.get_snapshot(snapshot_id),'retrieval_notice':'저장본 · queried_at 기준, 새 조회 아님'}
  @server.tool(annotations=read)
  @inspection_rules
  def atlas_inspection_plan(snapshot_id:str,building_pk:str)->dict:

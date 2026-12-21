@@ -2,6 +2,8 @@
 let firePacks=JSON.parse($('#fire-packs').textContent);
 const fireStatus={pending:'판정보류',candidate:'검토 후보',conditional:'조건부 검토',required:'설치대상 · 작성자 근거',not_required:'비대상 · 작성자 근거'};
 function fireDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v.slice(0,4)==='0000')return false;const d=new Date(v+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===v}
+const followReasons=['서류 요청','현장 확인','조치 요청','재방문'];
+function followName(v){return v===true?'미분류':v}
 function validateFire(p,lib){
  const text=v=>typeof v==='string'&&!!v.trim(),strings=v=>Array.isArray(v)&&v.every(text);
  const b=lib.find(b=>b.source_sha256===p.source_sha256&&(b.atlas_snapshot_id??'file-local')===p.snapshot_id&&source(b,'표제부').some(r=>r[PK]===p.building_pk));
@@ -18,6 +20,10 @@ function validateFire(p,lib){
   }
   for(const key of ['technical_citations','exception_citations','classification_citations'])if(e[key]!==undefined){if(!Array.isArray(e[key]))throw Error('인용 목록 오류');e[key].forEach(citation)}
   if(!Array.isArray(e.floor_rows)||e.floor_rows.some(i=>!Number.isInteger(i)||!fr[i]||fr[i][PK]!==p.building_pk))throw Error('층별 원천 결속 오류');
+  if('floor_flags' in e){const flags=e.floor_flags,allowed=new Set(e.floor_rows.map(String));if(!flags||typeof flags!=='object'||Array.isArray(flags)||Object.entries(flags).some(([k,v])=>!allowed.has(k)||(v!==true&&!followReasons.includes(v))))throw Error('재확인 표시 형식 또는 층 연결 오류')}
+  if('floor_notes' in e){const n=e.floor_notes,allowed=new Set(e.floor_rows.map(String));
+   if(!n||typeof n!=='object'||Array.isArray(n)||Object.entries(n).some(([k,v])=>!allowed.has(k)||typeof v!=='string'||!v.length||[...v].length>2000))throw Error('층별 메모 원천 또는 형식 오류')}
+
   if(!text(e.priority)||!strings(e.documents)||!strings(e.physical_checks))throw Error('현장 계획 누락');
   if(!e.controlled_test||!['authorization','isolation','stop_conditions','restoration'].every(k=>text(e.controlled_test[k])))throw Error('통제시험 안전계획 누락');
   if(!['unknown','present','absent'].includes(e.installation)||!['unknown','not_tested','normal','fault'].includes(e.performance)||typeof e.reviewed!=='boolean'||typeof e.reviewed_by!=='string'||(e.reviewed&&!text(e.reviewed_by))||typeof e.note!=='string'||[...e.note].length>12000)throw Error('현장 상태 오류');
@@ -230,7 +236,7 @@ async function inspectionReportFragment(mode,onlyPack=null){
      s.append(el('p','','설치대상 검토: '+fireLabel(e.applicability)));
      for(const [label,value] of [['확인할 문서',e.documents],['실물 확인',e.physical_checks],['통제시험 · 승인·격리·중단·복구',e.controlled_test],['확보할 증거',e.evidence||['증거 계획 미기록']]]){s.append(el('h4','',label));fireData(s,value)}
     }
-    s.append(el('p','','실제 설치: '+({unknown:'미확인',present:'설치 관찰',absent:'미설치 관찰'})[e.installation]+' / 실제 성능: '+({unknown:'미확인',not_tested:'미시험',normal:'정상 관찰',fault:'이상 관찰'})[e.performance]),el('p','','작성자: '+(e.reviewed_by||'미기록')+' / '+(e.reviewed?'작성자 검토완료 (승인 아님)':'미검토')),el('p','inspection-note',e.note||'메모 미기록'));
+    s.append(el('p','','실제 설치: '+({unknown:'미확인',present:'설치 관찰',absent:'미설치 관찰'})[e.installation]+' / 실제 성능: '+({unknown:'미확인',not_tested:'미시험',normal:'정상 관찰',fault:'이상 관찰'})[e.performance]),el('p','','작성자: '+(e.reviewed_by||'미기록')+' / '+(e.reviewed?'작성자 검토완료 (승인 아님)':'미검토')),el('p','inspection-note',e.note||'메모 미기록'));printFloorNotes(s,e);
     report.append(s);
    }
    report.append(el('h2','','필수 중점확인 · '+a.essential_checks.length+'항목'));
@@ -259,13 +265,20 @@ async function fireInspectionPrint(mode,onlyPack=null){
   area.replaceChildren(fragment);if(modal.open)modal.close();fireInspectionRestore();window.print();
  }catch(e){area.replaceChildren();if(fromPreview&&modal.open&&ticket===previewRequest){$('#atlas-print-document').replaceChildren();$('#atlas-preview-status').textContent='출력 불가: '+e.message}toast(e.message,true)}
 }
+function printFloorNotes(s,e){
+ const rows=source(bundle(),'층별개요');
+ for(const i of new Set([...Object.keys(e.floor_notes||{}),...Object.keys(e.floor_flags||{})])){
+  const v=(e.floor_flags?.[i]?'[재확인 요청] '+followName(e.floor_flags[i])+' · ':'')+(e.floor_notes?.[i]||'메모 미기록');
+  const r=rows[i];s.append(el('p','inspection-note',`층별 메모 · ${r['층구분코드명']||''} ${r['층번호명']||r['층번호']||'층 미제공'} · ${r['기타용도']||r['주용도코드명']||'용도 미제공'} (행 ${Number(i)+1}) : ${v}`));
+ }
+}
 function firePrint(){
  if($('.app').inert)return;const packs=relevantFire();packs.forEach(p=>validateFire(p,library));const area=$('#print-area');area.replaceChildren();
  const report=el('article','report fire-report');report.append(el('h1','','소방시설 검토·현장 기록 요약'),el('p','','작성자 연구·현장 기록 / 적용확정·법적 승인 아님. 화면 필터와 무관하게 선택 건물의 모든 설비를 출력합니다.'));
  const refs=new Map();
  for(const pack of packs){const row=titles().find(r=>r[PK]===pack.building_pk);report.append(el('h2','',printBuildingName(row)),el('p','','관리PK '+pack.building_pk),el('p','',printAddress(row)),firePriorityPanel(pack,true),el('p','',pack.summary||''),el('p','','검토 기준일 '+pack.as_of+' · 허가 기준일 '+(pack.permit_basis_date||'미확인')+' · 작성자 '+(pack.author||'미기록')+' · 리비전 '+pack.revision),el('p','fine','원천 SHA-256 '+pack.source_sha256));report.append(el('h3','','미확보 범위'));fireData(report,pack.missing_coverage||['미기록']);
  for(const e of pack.equipment){const s=el('section','fire-print-item');s.append(el('h3','',e.name+' — '+fireLabel(e.applicability)),el('p','',e.applicability.reason));if(e.applicability.conditions?.length)fireData(s,e.applicability.conditions);
- s.append(el('p','','실제 설치: '+({unknown:'미확인',present:'설치 관찰',absent:'미설치 관찰'})[e.installation]+' / 실제 성능: '+({unknown:'미확인',not_tested:'미시험',normal:'정상 관찰',fault:'이상 관찰'})[e.performance]),el('p','','작성자: '+(e.reviewed_by||'미기록')+' / '+(e.reviewed?'작성자 검토완료 (승인 아님)':'미검토')),el('p','inspection-note',e.note||'메모 미기록'));
+ s.append(el('p','','실제 설치: '+({unknown:'미확인',present:'설치 관찰',absent:'미설치 관찰'})[e.installation]+' / 실제 성능: '+({unknown:'미확인',not_tested:'미시험',normal:'정상 관찰',fault:'이상 관찰'})[e.performance]),el('p','','작성자: '+(e.reviewed_by||'미기록')+' / '+(e.reviewed?'작성자 검토완료 (승인 아님)':'미검토')),el('p','inspection-note',e.note||'메모 미기록'));printFloorNotes(s,e);
  const ids=new Set();for(const a of [e.applicability,...Object.values(e.axes),{citations:e.technical_citations||[]},{citations:e.exception_citations||[]},{citations:e.classification_citations||[]}])for(const c of a.citations){const key=JSON.stringify([c.title,c.provision,c.url,c.effective_date,c.version,c.effective_date_note]);if(!refs.has(key))refs.set(key,{id:refs.size+1,c});ids.add(refs.get(key).id)}s.append(el('p','fine','공식 근거 참조: '+[...ids].map(i=>'['+i+']').join(', ')));report.append(s)}
  }
  report.append(el('h2','','공식 근거 목록 · 원문 인용은 저장 HTML 참조'));for(const {id,c} of refs.values()){const r=el('div','fire-print-reference');r.append(el('strong','','['+id+'] '));fireCitation(r,c,false);report.append(r)}area.append(report);window.print();

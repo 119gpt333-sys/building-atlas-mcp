@@ -54,19 +54,22 @@ class AtlasService:
   if b.get('validation')!=result and b.get('validation') is not None:b['previous_validation']=b['validation']
   b['validation']=result
   return self.store.import_snapshot(b)
- async def lookup(self,address):
+ async def lookup(self,address,arch_mode="auto"):
   from .collector import lookup
+  if arch_mode not in ('auto','full','off'):raise ValueError('arch_mode: auto, full, off')
   b=await lookup(address)
+  from .arch_bridge import attach
+  arch_summary=await attach(b,arch_mode)
   from .public_ledger import summary
   extra=summary(b) if 'public_ledger' in b else {}
-  return {**self.import_bundle(b),**extra}
- async def prepare_inspection(self,address):
+  return {**self.import_bundle(b),**extra,'arch_summary':arch_summary}
+ async def prepare_inspection(self,address,arch_mode="auto"):
   """Address-only workflow: live lookup, unknown-state cases, real Atlas HTML."""
   from .collector import address_parts
   if not isinstance(address,str) or len(address)>240:raise ValueError('240자 이내 지번주소를 입력하세요.')
   normalized=re.sub(r'(동|읍|면|리)(?=[1-9]\d{0,3}(?:-[1-9]\d{0,3})?$)',r'\1 ',address.strip())
   address_parts(normalized)
-  snapshot=await self.lookup(normalized)
+  snapshot=await self.lookup(normalized) if arch_mode=='auto' else await self.lookup(normalized,arch_mode)
   sid=snapshot.get('snapshot_id') or snapshot['id'];b=self.get_snapshot(sid)
   titles=next(s['rows'] for s in b['sources'] if s['type']=='표제부')
   results=[];errors=[]
@@ -79,7 +82,7 @@ class AtlasService:
    except (ValueError,OSError) as e:errors.append({'building_pk':pk,'case_id':entry['case_id'],'error':str(e)})
    results.append(entry)
   paths=[r['artifact']['path'] for r in results if r['artifact']]
-  return {'status':'completed' if not errors else 'partial' if paths else 'failed','incident_review_status':'pending' if paths else 'not_started',**({'public_ledger_summary':snapshot['public_ledger_summary']} if 'public_ledger_summary' in snapshot else {}),'requested_address':address,'query_address':normalized,'resolved_address':b['resolved_address'],'snapshot_id':sid,'building_count':len(titles),'prepared_count':len(paths),'results':results,'html_paths':paths,'html_path':paths[0] if len(titles)==1 and paths else None,'case_id':results[0]['case_id'] if len(titles)==1 else None,'defaults':{'installation':'unknown','performance':'unknown','reviewed':False},'legal_status':'not_determined','errors':errors,'notes':['공통 조사준비 권고와 원천 대장입니다. 실제 설치·작동·법적 의무는 미확인입니다.','한 주소에 여러 동이 있으면 동별 조사 건과 HTML을 생성합니다.','반복 실행은 새 조사 건을 만듭니다. 일부 실패 시 반환된 case_id로 이어서 처리하고 완료라고 보고하지 마세요.']}
+  return {'status':'completed' if not errors else 'partial' if paths else 'failed','incident_review_status':'pending' if paths else 'not_started',**({'public_ledger_summary':snapshot['public_ledger_summary']} if 'public_ledger_summary' in snapshot else {}),'arch_summary':snapshot.get('arch_summary'),'legal_review_status':'not_assessed_by_prepare','requested_address':address,'query_address':normalized,'resolved_address':b['resolved_address'],'snapshot_id':sid,'building_count':len(titles),'prepared_count':len(paths),'results':results,'html_paths':paths,'html_path':paths[0] if len(titles)==1 and paths else None,'case_id':results[0]['case_id'] if len(titles)==1 else None,'defaults':{'installation':'unknown','performance':'unknown','reviewed':False},'legal_status':'not_determined','errors':errors,'notes':['공통 조사준비 권고와 원천 대장입니다. 실제 설치·작동·법적 의무는 미확인입니다.','한 주소에 여러 동이 있으면 동별 조사 건과 HTML을 생성합니다.','반복 실행은 새 조사 건을 만듭니다. 일부 실패 시 반환된 case_id로 이어서 처리하고 완료라고 보고하지 마세요.']}
  def get_fire_pack(self,snapshot_id,building_pk):
   from .fire import default_pack
   b=self.get_snapshot(snapshot_id)

@@ -65,6 +65,13 @@ def validate_pack(pack, bundle, snapshot_id=None):
             if e['installation'] not in ('unknown','present','absent') or e['performance'] not in ('unknown','not_tested','normal','fault'):raise ValueError('Invalid field state')
             if type(e['reviewed']) is not bool or not isinstance(e['reviewed_by'],str) or (e['reviewed'] and not text(e['reviewed_by'])):raise ValueError('Reviewed author required')
             if not isinstance(e['note'],str) or len(e['note'])>12000:raise ValueError('Invalid field note')
+            notes=e.get('floor_notes',{})
+            flags=e.get('floor_flags',{})
+            allowed={str(i) for i in e['floor_rows']}
+            if not isinstance(notes,dict) or any(k not in allowed or not isinstance(v,str) or not 0<len(v)<=2000 for k,v in notes.items()):
+                raise ValueError('Invalid floor note')
+            if not isinstance(flags,dict) or any(k not in allowed or (v is not True and v not in ('서류 요청','현장 확인','조치 요청','재방문')) for k,v in flags.items()):
+                raise ValueError('Invalid floor flag')
         if 'priority_analysis' in pack:
             a=pack['priority_analysis']
             if type(a['schema_version']) is not int or a['schema_version']!=1 or not text(a['selection_basis']):raise ValueError('Invalid priority schema/basis')

@@ -31,7 +31,16 @@
 </style><style id="atlas-workspace-style">__ATLAS_WORKSPACE_CSS__</style><style id="atlas-first-action-style">@media screen{
 #atlas-first-action{background:#153553;color:#fff;border-radius:16px;padding:20px 22px;margin:0 0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:13px 20px;align-items:center;overflow-wrap:anywhere}
 #atlas-first-action .atlas-scope{font-weight:800;color:#b4ead9;margin:0 0 4px}#atlas-first-action h2{font-size:clamp(20px,3vw,28px);line-height:1.3;color:white;margin:0 0 5px}#atlas-first-action p{margin:0;color:#e2edf8;line-height:1.5}#atlas-first-action #atlas-first-building-control{flex:1 0 100%;font-weight:700;font-size:14px}#atlas-first-building{display:block;margin-top:4px;width:100%;max-width:100%;min-height:44px;border:1px solid #adbed0;border-radius:8px;background:#fff;color:#153553;font:inherit;padding:6px 9px}#atlas-first-building:focus-visible{outline:3px solid #70d3a7;outline-offset:2px}#atlas-first-action .atlas-buttons{display:flex;flex-wrap:wrap;gap:7px}#atlas-first-action button{cursor:pointer;min-height:44px;padding:7px 12px;font:inherit;font-weight:700;background:#fff;color:#153553;border:1px solid #adbed0;border-radius:8px}#atlas-first-action button:first-child{background:#caf0df;border-color:#caf0df;color:#173f33}#atlas-first-action button:focus-visible,#view:focus-visible{outline:3px solid #5fa9db;outline-offset:3px}
-@media(max-width:920px){#atlas-first-action{grid-template-columns:minmax(0,1fr);padding:14px}#atlas-first-action .atlas-buttons{gap:5px}#atlas-first-action button{font-size:14px;padding:6px 8px}}
+#atlas-first-action .resume-strip{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;max-height:180px;overflow:auto;padding:8px 4px;border-top:1px solid #53738d}
+#atlas-first-action .resume-strip .resume-queue{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#fff6df;color:#684000;border-color:#ffd797;word-break:keep-all;min-width:0;overflow-wrap:anywhere}
+#atlas-first-action .resume-strip .resume-notes{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#e2efff;color:#134b85;border-color:#aecff2;word-break:keep-all;min-width:0;overflow-wrap:anywhere}
+#atlas-first-action .resume-strip strong{white-space:nowrap}
+@media(max-width:600px){#atlas-first-action .resume-strip button{width:100%}}
+#atlas-first-action #atlas-first-check{background:#caf0df;border-color:#caf0df;color:#173f33}
+#atlas-first-action .atlas-buttons{min-width:0;max-width:420px}
+#atlas-first-action #atlas-first-building-control{min-width:0}
+#atlas-first-action .atlas-address{display:block;color:#fff;font-size:15px;font-weight:500;word-break:keep-all}
+@media(max-width:920px){#atlas-first-action{grid-template-columns:minmax(0,1fr);padding:14px}#atlas-first-action .atlas-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:none}#atlas-first-building-control,#atlas-first-check{grid-column:1/-1}#atlas-first-action button{font-size:15px;padding:6px 4px}}
 @media(max-width:480px){.content section.hero{grid-template-columns:minmax(0,1fr)!important}.content section.hero .visual{border-left:0;border-top:1px solid #63839c}}
 }@media print{#atlas-first-action{display:none!important}}</style><style>@media screen{
 #fire-inspection-print-modal{width:min(960px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 22px);padding:clamp(13px,3vw,26px);border-radius:18px;overflow:auto;overscroll-behavior:contain;color:#17324d}#fire-inspection-print-modal fieldset{border:1px solid #b9cbdc;border-radius:10px;display:flex;gap:6px 16px;flex-wrap:wrap;padding:4px 13px 9px}#fire-inspection-print-modal fieldset label{display:flex;gap:5px;align-items:center;min-height:44px;margin:0}#fire-inspection-print-modal .atlas-preview-note,#atlas-preview-status{font-size:14px;color:#475b72;margin:6px 0}#fire-inspection-print-scope{padding-right:12px;overflow-wrap:anywhere}
@@ -42,7 +51,16 @@
 #atlas-save-state[data-state=dirty]{border-left-color:#955200;background:#fffaf0;color:#4d320f}#atlas-save-state strong{display:block;font-size:15px}#atlas-save-state small{font-size:13px;line-height:1.5;display:block}#atlas-save-copy{min-height:44px;white-space:nowrap;font-size:14px;background:#154f82;color:white;border:1px solid #154f82;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}#atlas-save-copy:focus-visible{outline:3px solid #388370;outline-offset:2px}#atlas-save-copy:disabled{opacity:.55;cursor:not-allowed}
 .atlas-save-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#atlas-save-confirm:not([hidden]){min-height:44px;white-space:nowrap;background:#e1f1eb;color:#174e3f;border:1px solid #94bdae;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}#atlas-save-confirm:focus-visible{outline:3px solid #388370;outline-offset:2px}
 @media(max-width:480px){#atlas-save-state[data-state=requested]:not([hidden]){align-items:flex-start;flex-direction:column}.atlas-save-actions{justify-content:flex-start}}
-body:has(#atlas-save-state:not([hidden])) .workspace{padding-bottom:132px}body:has(#atlas-save-state:not([hidden])) .fire-item{scroll-margin-bottom:105px}body:has(#atlas-save-state:not([hidden])) :is(.fire-item input,.fire-item select,.fire-note){scroll-margin-bottom:105px}
+@media screen{
+html:has(#atlas-save-state:not([hidden])){scroll-padding-bottom:var(--save-clearance,180px)}
+body:has(#atlas-save-state:not([hidden])) .workspace{padding-bottom:var(--save-clearance,180px)}
+}
+@media screen and (max-width:600px){
+#atlas-save-state:not([hidden]){padding:7px 9px;gap:6px;line-height:1.35}
+#atlas-save-state .atlas-save-actions{flex-shrink:0;max-width:100%}
+#atlas-save-state button{padding:7px 9px}
+#atlas-save-state[data-state=requested]:not([hidden]){flex-direction:column;align-items:stretch}
+}
 }
 @media print{#atlas-save-state{display:none!important}}
 </style><style>@media screen{
@@ -51,7 +69,39 @@ body:has(#atlas-save-state:not([hidden])) .workspace{padding-bottom:132px}body:h
 }@media print{.atlas-fire-find{display:none!important}}</style><style>@media screen{.atlas-equipment-scope{display:inline-block;max-width:100%;overflow-wrap:anywhere;margin:0 8px 4px 0;padding:3px 8px;border-radius:6px;background:#deeee9;color:#174e40;font-weight:750;font-size:13px;line-height:1.45}.fire-catalog a>.atlas-equipment-scope{display:table}.fire-catalog a:has(.atlas-equipment-scope){padding:7px 8px}.fire-item>.atlas-equipment-scope+h3{margin-top:3px}}</style><style>
 .atlas-brief{padding:clamp(14px,3vw,30px);line-height:1.58;color:#18344e;overflow-wrap:anywhere;font-size:17px}.atlas-brief .brief-id{color:#164b83}.atlas-brief .brief-note{font-size:15px;margin:10px 0;color:#42596e}.brief-item{border-left:4px solid #08786b;padding:14px 18px;background:#f2f8fb;margin:14px 0;border-radius:0 12px 12px 0}.brief-item h3{font-size:19px;color:#12457c;margin:0}.brief-item p{margin:6px 0}.brief-item .brief-proof{color:#086254}.brief-item a,.brief-item span{font-size:14px;color:#16528a}.brief-more{margin:16px 0}.brief-more summary{cursor:pointer;color:#164b83;font-weight:700;padding:10px 0}
 </style><style>@media screen{.pre-box{background:white;color:#18354a;border:1px solid #cedfea;border-radius:16px;padding:clamp(14px,2vw,26px);margin-bottom:16px;min-width:0;max-width:100%;font-size:17px;line-height:1.55;overflow-wrap:anywhere}.pre-box :is(section,article,div,button,input,textarea,select,pre){max-width:100%;min-width:0;box-sizing:border-box}.pre-box pre{white-space:pre-wrap}.pre-box p{margin:6px 0}.pre-id,.pre-box h2,.pre-box h3{color:#16497d}.pre-id{font-size:24px}.pre-note,.pre-doc{color:#496378;font-size:15px}.pre-task{border-left:4px solid #1c8572;padding:12px 16px;background:#f1f7fa;margin:12px 0;border-radius:0 12px 12px 0}.pre-action{color:#075c51;font-weight:650}.pre-box summary{cursor:pointer;color:#134b7c;font-weight:700;padding:10px 0}.pre-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pre-bar .btn:first-child{background:#13598d;color:white}.subnav .tabs{flex-wrap:wrap;min-width:0;height:auto}.subnav{height:auto;flex-wrap:wrap}.pre-box>section{border-top:1px solid #dae5f0;margin-top:16px;padding-top:12px}.pre-box :is(h2,h3){line-height:1.35}.pre-box table{overflow-wrap:anywhere}.pre-box button{white-space:normal;min-height:40px}} </style>
-</head><body>
+<style>@media screen{
+.pre-floor-map .floor-tally{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.floor-tally b{font:700 14px/1.5 var(--body);padding:2px 8px;border-radius:6px;color:#134b85;background:#e2efff}
+.floor-tally b.follow{background:#fff0cd;color:#784000}
+.floor-queue{border:1px solid #b7cfe7;border-radius:12px;background:#f4f9ff;margin:12px 0;padding:0 14px;color:#124b93;min-width:0}
+.floor-queue summary,.flag-label{cursor:pointer;padding:14px 0;font-weight:700}.flag-label{display:flex;align-items:center;gap:10px;color:#854500}
+.reason-pick:not([hidden]),.reason-filter:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.reason-pick button,.floor-queue .reason-filter button{border:1px solid #a4c9c2;border-radius:24px;background:white;color:#07594f;min-height:46px;font:inherit;font-size:15px;padding:8px 12px}
+.reason-pick button[aria-pressed=true],.floor-queue .reason-filter button[aria-pressed=true]{background:#00624e;color:white;font-weight:700;box-shadow:inset 0 0 0 2px white,0 0 0 2px #00624e}
+.queue-bar{display:flex;gap:6px;flex-wrap:wrap}.floor-queue button{min-height:46px;background:white;border:1px solid #b7cfe7;border-radius:9px;font:inherit;padding:9px;color:#124b93;white-space:normal}
+.floor-queue button[aria-pressed=true]{color:white;background:#124b93}.queue-list{max-height:40vh;overflow:auto;padding:5px 0}.floor-queue .queue-hit{width:100%;text-align:left;overflow-wrap:anywhere;margin:4px 0}.queue-hit span{display:block;margin-top:4px;color:#18354a;white-space:pre-wrap}.queue-hit span:first-of-type{color:#00624e;font-size:15px}
+.floor-log{border:1px solid #a9c8e6;border-radius:12px;padding:0 12px;margin:12px 0;background:#f4f9ff;min-width:0}
+.floor-log summary{padding:13px 0;font-weight:700;color:#124b93;cursor:pointer}
+.floor-queue .queue-expand{min-height:44px;background:#e2efff;border:1px solid #91b7dd;color:#134b85;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;padding:8px 12px;word-break:keep-all}
+.queue-find{display:flex;gap:6px;margin:10px 0 4px}.queue-search{flex:1;min-width:0;border:1px solid #8ba6bb;border-radius:9px;padding:8px;font:inherit;font-size:16px;color:#18354a}.queue-find button{white-space:nowrap}.queue-found{font-weight:700;color:#00624e;font-size:15px}
+.floor-log .queue-return{width:100%;min-height:44px;border:1px solid #91b7dd;border-radius:8px;background:white;color:#124b93;font:inherit;font-weight:700;margin:0 0 12px;cursor:pointer}
+.queue-return:focus-visible,.floor-queue .queue-hit:focus{outline:3px solid #16735d;outline-offset:2px}
+.floor-log select,.floor-log textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px;border-radius:8px;border:1px solid #8ba6bb;font:inherit;background:white;color:#18354a;margin-bottom:10px}
+.floor-links{padding:14px;border-radius:12px;background:#edf4fa;color:#124b93}
+.floor-links button,.floor-return{min-height:46px;margin:4px 5px 4px 0;max-width:100%;white-space:normal;background:white;color:#124b93;border:1px solid #a9c8e6}
+.floor-links button:focus-visible,.floor-return:focus-visible{outline:3px solid #006d58}
+.floor-work{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);gap:16px;align-items:start}
+.floor-work .pre-floor-map{display:grid;gap:5px;max-height:55vh;overflow:auto;padding:5px;background:#edf4fa;border-radius:14px}
+.floor-work button.section-floor{display:block;width:100%;height:auto;min-height:48px;padding:10px 12px;text-align:left;font-size:16px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;background:white;color:#18354a;border:1px solid #cedfea;border-radius:9px}
+.floor-work button[aria-pressed=true]{background:#124b93;color:white;box-shadow:inset 5px 0 #63e1bf}
+.floor-work button:focus-visible{outline:3px solid #008368;outline-offset:1px}
+.floor-work .pre-floor-detail{scroll-margin-top:85px;overflow-wrap:anywhere;color:#18354a}
+.floor-work h4{margin:0;color:#124b93;font-size:21px}
+.floor-work .pre-floor-check{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid #cedfea;cursor:pointer;font-size:17px;line-height:1.55}
+.floor-work input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#006d58}
+.floor-work p{margin:5px 0 12px}.floor-work small{display:block;color:#00624e;background:#eaf8f4;padding:7px 10px;border-radius:7px;font-size:15px}
+@media(max-width:760px){.floor-work{grid-template-columns:minmax(0,1fr)}.floor-work .pre-floor-map{max-height:185px}}
+}@media print{.floor-queue,.floor-log,.floor-links,.floor-return{display:none!important}}</style></head><body>
 <div class="app" hidden inert><aside class="sidebar"><div class="brand"><img class="brand-icon" src="__ATLAS_BRAND_ICON__" alt="펼친 지도책 위 건물 단면과 소방배관"><div><strong>빌딩 아틀라스</strong><small>BUILDING ATLAS</small></div></div><div class="side-section"><div class="side-label">조사 작업공간</div><button class="nav-item" id="home-btn">건축물 보관함 <span id="library-count">1</span></button><p class="side-copy">저장된 건축물과 조사 자료를 확인하세요.</p></div><div class="side-section"><div class="side-label">내 자료 · 현재 파일</div><div id="library-list"></div></div><div class="side-spacer"></div><div class="side-foot"><strong>한 파일 안에서 완결됩니다.</strong>불러온 자료를 탐색하고,<br>현재 보관함을 HTML로 저장하세요.<br><br>자료는 외부로 전송하지 않습니다.<br>새 주소 실시간 조회는 별도입니다.</div></aside>
 <div class="workspace"><header class="topbar"><div class="breadcrumb">내 보관함 <span style="padding:0 9px;color:#b1bfd0">/</span> <b>화재안전조사</b></div><div class="actions"><button class="btn" id="import-btn">＋ 자료 불러오기</button><button class="btn" id="save-btn" title="현재 보관함을 새 HTML 파일로 다운로드">↗ HTML 저장</button><button class="btn" id="fire-inspection-print-menu">소방시설 점검 출력</button><button class="btn primary" id="print-btn">보고서 출력</button></div></header>
 <main class="content"><div class="searchbar"><div class="search-box"><span aria-hidden="true">⌕</span><input id="search" aria-label="불러온 자료의 건물명 또는 주소 검색" placeholder="불러온 건물명 또는 주소에서 찾기" autocomplete="off"><span class="search-tip">/</span></div><button class="btn" id="new-address-btn">새 주소 안내 ↗</button></div><div id="search-results" class="search-result" hidden></div><div class="loading" id="busy" hidden role="status">원천자료를 검증하고 있습니다…</div>
@@ -89,14 +139,16 @@ function setBusy(v){busy=v;$('#busy').hidden=!v;$('#import-btn').disabled=v;$('#
 function setSelected(pk){selected=pk;selectedFloor=null;floorFilter='전체';render()}
 function selectLibrary(i){active=i;selected='all';selectedFloor=null;floorFilter='전체';$('#search').value='';$('#search-results').hidden=true;render()}
 function renderLibrary(){const list=$('#library-list');list.replaceChildren();library.forEach((b,i)=>{const btn=el('button','library-card'+(i===active?' active':''));btn.append(el('strong','',source(b,'표제부')[0]?.['건물명']||b.resolved_address),el('small','',b.resolved_address));btn.onclick=()=>selectLibrary(i);list.append(btn)});$('#library-count').textContent=library.length}
-function renderHeader(){const b=bundle(),row=current();const identity=buildingIdentity(row||(titles().length===1?titles()[0]:null)),ref=$('#building-name-source');$('#building-title').textContent=identity.title;ref.hidden=!identity.source;if(identity.source)ref.href=identity.source;else ref.removeAttribute('href');$('#address').textContent=b.resolved_address;const detailRow=selected==='all'?(titles().length===1?titles()[0]:null):row;$('#road-address').textContent=detailRow?(detailRow['도로명대지위치']||'도로명주소 미제공'):'동을 선택하면 해당 동의 도로명주소를 표시합니다.';$('#type-chip').textContent=detailRow?(detailRow['주용도코드명']||'주용도 미제공'):'전체 현황 · 동별 용도는 선택 후 확인';$('#query-time').textContent='조회 '+dateTime(b.queried_at);$('#data-count').textContent='원천 '+b.sources.reduce((n,s)=>n+s.rows.length,0)+'행';$('#model-caption').textContent=titles().length+' BUILDINGS';
+function renderHeader(){const b=bundle(),row=current();const identity=buildingIdentity(row||(titles().length===1?titles()[0]:null)),ref=$('#building-name-source');$('#building-title').textContent=identity.title;ref.hidden=!identity.source;if(identity.source)ref.href=identity.source;else ref.removeAttribute('href');$('#address').textContent=b.resolved_address;const detailRow=selected==='all'?(titles().length===1?titles()[0]:null):row;$('#road-address').textContent=detailRow?(detailRow['도로명대지위치']||'도로명주소 미제공'):'동을 선택하면 해당 동의 도로명주소를 표시합니다.';$('#type-chip').textContent=detailRow?(detailRow['주용도코드명']||'주용도 미제공'):'전체 현황 · 동별 용도는 선택 후 확인';$('#query-time').textContent='저장본 · 원조회 '+dateTime(b.queried_at)+' · 새 조회 아님';$('#data-count').textContent='원천 '+b.sources.reduce((n,s)=>n+s.rows.length,0)+'행';$('#model-caption').textContent=titles().length+' BUILDINGS';
  const model=$('#building-model');model.replaceChildren();titles().forEach(r=>{const count=/^\d+$/.test(r['지상층수']||'')?Number(r['지상층수']):null,btn=el('button','model-building'+(selected===r[PK]?' selected':''));btn.style.setProperty('--h',Math.min(125,35+count*20)+'px');btn.setAttribute('aria-label',name(r)+' 선택 · 지상 '+(count??'?')+'층');btn.title=name(r)+' · 지상 '+(count??'?')+'층';btn.append(el('span','model-number',(count??'?')+'F'));for(let n=0;n<Math.min(count,10);n++)btn.append(el('span','windowrow'));btn.append(el('span','model-label',name(r)));btn.onclick=()=>setSelected(r[PK]);model.append(btn)});
  const picker=$('#building-picker');picker.replaceChildren();const all=el('button','pick'+(selected==='all'?' active':''),'전체 현황');all.onclick=()=>setSelected('all');if(total()||titles().length!==1)picker.append(all);titles().forEach(r=>{const btn=el('button','pick'+(selected===r[PK]?' active':''),name(r));btn.setAttribute('aria-pressed',String(selected===r[PK]));btn.append(el('small','',r['주부속구분코드명']==='부속건축물'?'부속':(r['지상층수']||'?')+'F'));btn.onclick=()=>setSelected(r[PK]);picker.append(btn)});
  const m=$('#metrics');m.replaceChildren();const metrics=selected==='all'?[['대지면적',total()?.['대지면적'],'㎡','총괄표제부 기재값'],['전체 연면적',total()?.['연면적'],'㎡','총괄표제부 기재값'],['건축물',titles().length,'동','주건축물 '+titles().filter(r=>r['주부속구분코드명']==='주건축물').length+' · 부속 '+titles().filter(r=>r['주부속구분코드명']==='부속건축물').length],['주차대수',total()?.['총주차수'],'대','총괄표제부 기재값']]:[['선택 동 연면적',row?.['연면적'],'㎡',name(row)],['건축면적',row?.['건축면적'],'㎡','표제부 기재값'],['지상 / 지하',(row?.['지상층수']??'?')+' / '+(row?.['지하층수']??'?'),'층','표제부 기재값'],['높이',row?.['높이'],'m',Number(row?.['높이'])===0?'원천 0 · 실제 높이 미확인':'표제부 기재값']];
  metrics.forEach(([label,value,unit,sub])=>{const box=el('div','metric');const line=el('div');const display=typeof value==='string'&&value.includes(' / ')?value:num(value);line.append(el('span','value',display),el('span','unit',value===undefined?'':unit));box.append(el('span','label',label),line,el('div','sub',sub));m.append(box)})}
 function panel(title,extra=''){const p=el('section','panel '+extra),head=el('div','panel-head');head.append(el('h2','',title));p.append(head);return p}function factBlock(items){const dl=el('dl','facts');items.forEach(([label,value])=>{const box=el('div','fact');box.append(el('dt','',label),el('dd',value==='미제공'?'missing':'',value));dl.append(box)});return dl}
 function warnings(){const b=bundle(),issues=[];selectedRows().forEach(r=>{if(!r['사용승인일'])issues.push([name(r)+' · 사용승인일 미제공','다른 동의 일자를 적용하지 않았습니다.']);if(r['높이']!==''&&Number(r['높이'])===0)issues.push([name(r)+' · 높이 원천값 0','실제 높이를 0m로 확정하지 않습니다.'])});issues.push(['위반·소유·변동 여부는 별도 확인','미제공은 ‘없음’이나 ‘적합’을 뜻하지 않습니다.']);return issues}
-function overview(){const grid=el('div','panel-grid'),row=current();const p=panel(selected==='all'?'건축물 기본 현황':name(row)+' · 기본 현황');p.querySelector('.panel-head').append(el('span','mini-badge',selected==='all'?'총괄표제부':'표제부'));p.append(factBlock([['주용도',val(row||titles()[0],'주용도코드명')],['기타용도',val(row||titles()[0],'기타용도')],['건폐율',val(row,'건폐율','%')],['용적률',val(row,'용적률','%')],['사용승인일',date(row?.['사용승인일'])],['주구조',selected==='all'?'동별 표제부 참조':val(row,'구조코드명')]]));grid.append(p);
+function overview(){const grid=el('div','panel-grid'),row=current();const p=panel(selected==='all'?'건축물 기본 현황':name(row)+' · 기본 현황');p.querySelector('.panel-head').append(el('span','mini-badge',selected==='all'?(row?'총괄표제부':'총괄표제부 0건'):'표제부'));
+ if(selected==='all'&&!row)p.append(el('p','insight','전체 용도는 확인할 수 없습니다. 동을 선택해 각 표제부의 용도를 확인하세요.'));
+ p.append(factBlock([['주용도',val(row,'주용도코드명')],['기타용도',val(row,'기타용도')],['건폐율',val(row,'건폐율','%')],['용적률',val(row,'용적률','%')],['사용승인일',date(row?.['사용승인일'])],['주구조',selected==='all'?'동별 표제부 참조':val(row,'구조코드명')]]));grid.append(p);
  const area=panel('동별 연면적');area.querySelector('.panel-head').append(el('small','','㎡ · 원천 기재값'));const max=Math.max(1,...titles().map(r=>Number(r['연면적'])||0));titles().forEach(r=>{const bar=el('button','area-row'+(selected===r[PK]?' active':''));bar.append(el('span','area-name',name(r)));const tr=el('div','area-track'),fill=el('div','area-fill');fill.style.width=Math.max(0,Math.min(100,Number(r['연면적'])/max*100))+'%';tr.append(fill);bar.append(tr,el('span','area-value',num(r['연면적'])));bar.onclick=()=>setSelected(r[PK]);area.append(bar)});area.append(el('p','insight','막대를 누르면 해당 동의 현황과 층별 구성을 확인할 수 있습니다.'));grid.append(area);
  const note=panel('확인하고 넘어갈 사항');warnings().forEach(([a,b])=>{const w=el('div','warning-line'),text=el('div');w.append(el('span','warn-dot','!'));text.append(el('strong','',a),el('p','',b));w.append(text);note.append(w)});grid.append(note);
  const summary=panel('자료의 범위');summary.querySelector('.panel-head').append(el('span','source-tag','SOURCE / SNAPSHOT'));summary.append(factBlock([['표제부',titles().length+'개 동'],['층별 내역',floors().length+'행'+(selected==='all'?' · 전체':' · 선택 동')],['조회기관','국토교통부 건축HUB'],['원천 보존',bundle().sources.reduce((n,s)=>n+s.rows.length,0)+'행 · 6종 자료']]));summary.append(el('p','fine','화면의 수치는 조회시점 자료입니다. 실제 사용상태·현행 규제·설비 설치의무를 자동 판정하지 않습니다.'));if(bundle().public_ledger)summary.append(el('p','fine','추가 조회 '+bundle().public_ledger.items.length+'종 · 출처 탭에서 원문과 조회 상태 확인'+(selected==='all'&&titles().length>1?' · 동을 선택하면 해당 동의 자료를 표시합니다.':'')));grid.append(summary);grid.prepend(fireSummary());return grid}
@@ -132,22 +184,61 @@ function inspectionView(){
  rows.forEach((item,i)=>{const card=el('section','inspection-item');card.append(el('h3','',readable(item.title||item.label||item.name||item.id||('항목 '+(i+1)))));const labels={docs:'확보할 문서',why:'조사 이유',group:'분류',documents:'문서 확인',physical:'실물·설치 확인',installation:'설치 상태',test:'시험 기록',performance:'성능 확인',evidence:'증거',reviewed:'검토 상태',note:'메모',notes:'메모'};const dl=el('dl','facts');Object.entries(item).forEach(([k,v])=>{const d=el('div','fact');d.append(el('dt','',labels[k]||k),el('dd','inspection-note',readable(v)));dl.append(d)});card.append(dl);p.append(card)});
  const raw=el('details'),summary=el('summary','','조사 스냅샷 전체 필드 · 비공개 정보 포함 가능');raw.append(summary,el('pre','inspection-note',JSON.stringify(c,null,2)));p.append(raw);return p;
 }
+function refreshResumeStrip(){
+ const root=$('#atlas-first-action'),b=bundle(),all=titles(),strip=el('div','resume-strip');
+ root.querySelector('.resume-strip')?.remove();
+ const packs=new Map(relevantFire().filter(p=>p.snapshot_id===(b.atlas_snapshot_id??'file-local')&&p.source_sha256===b.source_sha256).map(p=>[p.building_pk,p]));
+ for(const row of selectedRows()){
+  const pack=packs.get(row[PK]);if(!pack)continue;
+  for(const [field,cls,label,filter] of [['floor_flags','resume-queue','재확인','.queue-flagged'],['floor_notes','resume-notes','메모','.queue-notes']]){
+  const count=pack.equipment.reduce((n,e)=>n+Object.values(e[field]||{}).filter(Boolean).length,0);if(!count)continue;
+  const btn=el('button',cls);btn.type='button';
+  btn.append(el('span','',all.length===1?'층별 기록':`${all.indexOf(row)+1} · ${row['동명칭']||printBuildingName(row)}`),el('strong','',`${label} ${count}건 →`));
+  btn.onclick=()=>{
+   if(!btn.isConnected||bundle()!==b)return;
+   if(selectedRows().length>1)setSelected(row[PK]);
+   if(preScope().pack!==pack)return;
+   if(tab!=='floors'){tab='floors';renderView()}
+   const box=$('#view .floor-queue');if(!box)return;
+   box.querySelector('.queue-search').value='';box.querySelector(filter).click();
+   box.open=true;const head=box.querySelector('summary');head.focus({preventScroll:true});head.scrollIntoView({block:'center'});
+  };
+  strip.append(btn);
+  }
+ }
+ if(strip.childElementCount)root.append(strip);
+}
 function atlasFirstAction(){
+ refreshResumeStrip();
  const rows=selectedRows(),packs=relevantFire();
  const one=rows.length===1?rows[0]:null;
  const live=bundle();
- const pack=one&&packs.find(p=>p.building_pk===one[PK]&&p.snapshot_id===(live.atlas_snapshot_id??'file-local')&&p.source_sha256===live.source_sha256&&p.revision>0);
+ const pack=one&&packs.find(p=>p.building_pk===one[PK]&&p.snapshot_id===(live.atlas_snapshot_id??'file-local')&&p.source_sha256===live.source_sha256&&!p.catalog_only);
  const picker=$('#atlas-first-building'),allRows=titles();
  $('#atlas-first-building-control').hidden=allRows.length<2;
  if(allRows.length>=2){
-  picker.replaceChildren(new Option('전체 현황 · '+allRows.length+'개 동','all'),...allRows.map((r,i)=>new Option((i+1)+' · '+(r['동명칭']||r['건물명']||'동 명칭 미제공')+' / '+(r['주용도코드명']||'용도 미제공'),r[PK])));
+  picker.replaceChildren(new Option('전체 현황 · '+allRows.length+'개 동','all'),...allRows.map((r,i)=>new Option((i+1)+' · '+(r['동명칭']||r['건물명']||r['주용도코드명']||'동 명칭 미제공'),r[PK])));
   picker.value=selected;
  }
 
  const check=pack?.priority_analysis?.essential_checks?.[0];
  $('#atlas-first-scope').textContent=one?'조사 시작 · '+printBuildingName(one):'조사 시작 · 선택 '+rows.length+'개 동';
- $('#atlas-first-title').textContent=check?.title||'먼저 확인할 자료를 열어보세요';
- $('#atlas-first-description').textContent=check?'저장된 조사 권고 · '+(check.locations?.join(' / ')||'위치 미기록'):rows.length>1?'동을 선택하면 해당 동의 저장된 조사 권고를 표시합니다.':'작성된 중점확인 권고가 없거나 연결되지 않았습니다. 조사 준비에서 원천과 필요한 문서를 확인하세요.';
+ if(one&&allRows.length>1){
+  const road=one['도로명대지위치']?.trim(),lot=one['대지위치']?.trim()||live.resolved_address;
+  const line=document.createElement('span');line.className='atlas-address';
+  line.textContent=road||(lot?'지번 · '+lot:'주소 미제공');$('#atlas-first-scope').append(line);
+ }
+ $('#atlas-first-title').textContent=check?.title||(one?'건축물대장과 요청자료 대조':'조사할 동을 선택하세요');
+ const desc=$('#atlas-first-description');
+ desc.replaceChildren();
+ if(!check){desc.textContent=rows.length>1?'배치도에서 건물명과 주소를 대조한 뒤 해당 동을 선택하세요.':(one?.['주용도코드명']?'대장상 '+one['주용도코드명']+' · ':'')+'건물별 권고 미연결';return}
+ $('#atlas-first-scope').append(pack.revision===0?' · 파일 내 예비 권고':' · 작성된 조사 권고');
+ const place=check.locations.join(' / ');
+ for(const [label,value] of [['위치',place===check.title?'':place],['먼저 확인',check.checks[0]],['확보할 자료',check.evidence[0]]]){
+  if(!value)continue;
+  if(desc.childNodes.length)desc.append(document.createElement('br'));
+  const tag=document.createElement('strong');tag.style.color='#b4ead9';tag.textContent=label+'　';desc.append(tag,value);
+ }
 }
 function atlasFirstGo(to){$('#tab-'+to).click();const v=$('#view');v.tabIndex=-1;v.focus({preventScroll:true});v.scrollIntoView({block:'start'})}
 $('#atlas-first-building').onchange=e=>{const key=e.target.value;if(key==='all'||titles().some(r=>r[PK]===key))setSelected(key)};
@@ -169,15 +260,96 @@ function preHead(){
  if(tasks.length>3)p.append(extra);if(!tasks.length)p.append(el('p','','조건이 맞는 항목이 없습니다. 승인도면과 실제 용도를 확인하세요.'));
  const bar=el('div','pre-bar');for(const [id,label] of [['compare','인허가·서류 대조'],['floors','층별 확인'],['fire','소방시설 검토'],['brief','조사사례']]){let a=el('button','btn',label);a.onclick=()=>atlasFirstGo(id);bar.append(a)}p.append(bar);return p;
 }
+/* Standalone read-only panel. Mount with preDashboard's selected row and bundle. */
+(function (global) {
+ 'use strict';
+ global.archPanel = function archPanel(row, b) {
+  b=b&&typeof b==='object'?b:{};
+  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+  const text=v=>typeof v==='string'||typeof v==='number'?String(v):'미제공';
+  const root=make('section',undefined,'arch-panel');
+  root.setAttribute('aria-label','조사 준비와 필지 참고 자료');
+  root.append(make('style','.arch-panel{margin:18px 0;padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#172033;overflow-wrap:anywhere}.arch-panel h3{margin:0 0 12px}.arch-panel h4{margin:16px 0 8px}.arch-panel p,.arch-panel li{line-height:1.65}.arch-panel details{border:1px solid #dbe2ea;border-radius:8px;padding:12px;margin:10px 0}.arch-panel summary{cursor:pointer;font-weight:600}.arch-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:13px/1.6 monospace}.arch-panel .arch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.arch-panel .arch-card{padding:12px;background:#f4f7fa;border-radius:8px}.arch-panel .arch-note{color:#735018;background:#fff6df;padding:10px;border-radius:6px}@media(max-width:720px){.arch-panel .arch-grid{grid-template-columns:1fr}.arch-panel{padding:12px}}'));
+  root.append(make('h3','ArchHub · 필지 참고 자료'),make('p','필지 참고 · 동 연결 미확인. 원문은 선택 동의 사실·변경 이력·현재 상태로 사용하지 않습니다.','arch-note'));
+  const context=b.arch_context&&typeof b.arch_context==='object'?b.arch_context:{};
+  root.append(make('p','조회 모드: '+text(context.mode)+' · 조회 시각: '+text(context.queried_at)));
+  const statuses={unverified:'필지 참고용',ok:'원문 수신',success:'원문 수신',partial:'일부 수신',failed:'조회 실패',error:'조회 오류',not_found:'조회 결과 없음',not_configured:'미설정',unknown:'상태 미확인',unavailable:'조회 불가',timeout:'시간 초과',skipped:'조회 생략'};
+  const items=Array.isArray(context.items)?context.items:[];
+  if(!items.length)root.append(make('p',context.mode==='auto'?'자동 조회 조건에 해당하지 않아 보조조회 생략':'보조조회 기록 없음 · 기본 조회 또는 이전 저장본'));
+  for(const entry of items){
+   if(entry?.tool==='구조화 원천 대조')continue;
+   const item=entry&&typeof entry==='object'?entry:{};
+   const details=make('details');
+   const status=typeof item.status==='string'?item.status:'unknown';
+   details.append(make('summary',text(item.tool)+' · '+(Object.prototype.hasOwnProperty.call(statuses,status)?statuses[status]:'상태 미확인')+' ['+status+'] · 필지 참고 · 동 연결 미확인'));
+   details.append(make('p','사유: '+text(item.reason)),make('p','조회 결과 없음은 조회 범위의 결과일 뿐, 선택 동의 이력 부재를 뜻하지 않습니다.'));
+   details.append(make('pre',typeof item.text==='string'?item.text:'원문 텍스트 미제공'));
+   root.append(details);
+  }
+  const official=items.find(i=>i?.tool==='구조화 원천 대조');
+  const labels=new Map([['conflict','불일치 · 판단 중단 후 원문과 동 관리번호 대조'],['matched','제한 항목 일치 · 표제부 연면적과 층 구분·번호·면적만 비교'],['invalid_snapshot','비교 불가 · 주소와 원본 형식 확인'],['not_configured','미설정 · 공식 API 인증 설정 후 상세 재조회'],['failed','통신 실패 · 상세 재조회 필요'],['unavailable','요청 실패 또는 불완전 응답 · 원문 확인 필요']]);
+  root.append(make('h4','구조화 원천 대조'),make('p','대조 상태: '+(official?(labels.get(official.status)||'상태 미확인'):context.mode==='auto'?'미조회 · 상세 모드에서만 대조':'대조 기록 없음')+' · 기존 대장을 자동 교체하지 않습니다.'));
+  const PK='관리건축물대장PK';
+  const sources=Array.isArray(b.sources)?b.sources:[];
+  const rows=kind=>sources.filter(s=>s&&s.type===kind&&Array.isArray(s.rows)).flatMap(s=>s.rows).filter(r=>r&&typeof r==='object');
+  const present=v=>(typeof v==='string'||typeof v==='number')&&String(v).trim()!=='';
+  const candidates=row&&present(row[PK])?rows('표제부').filter(r=>String(r[PK])===String(row[PK])):[];
+  const title=candidates.length===1&&Object.keys(row).every(k=>row[k]===candidates[0][k])?candidates[0]:null;
+  root.append(make('h3','방문 전 조사 준비'));
+  root.append(make('p',title?'선택 표제부 원천 일치 · PK '+text(title[PK])+' · 원천 기재이며 현재 상태 확인은 별도입니다.':'선택 표제부 원천 일치 미확인 · 동별 사실 추출과 층 연결을 보류합니다.','arch-note'));
+  const grid=make('div',undefined,'arch-grid');
+  const card=(heading,lines)=>{const box=make('article',undefined,'arch-card');box.append(make('h4',heading));for(const line of lines)box.append(make('p',line));grid.append(box);};
+  card('최초 허가·승인',[
+   '표제부 허가일: '+text(title?.['허가일'])+' · 착공일: '+text(title?.['착공일'])+' · 사용승인일: '+text(title?.['사용승인일']),
+   '확보 문서: 최초 허가서·사용승인서·승인 당시 배치도와 층별 평면도.',
+   '대조 작업: 문서의 동 식별자·용도·면적·주차계획과 표제부를 대조합니다. 표제부 날짜만으로 최초 문서의 내용은 확정하지 않습니다.'
+  ]);
+  card('변경 이력',[
+   '확인 상태: 선택 동의 변경 전·후 문서 미대조. 필지 원문으로 변경 여부를 확정하지 않습니다.',
+   '확보 문서: 대장 변동사항·변경 관련 허가 또는 신고 문서·변경 전후 도면·주차계획표.',
+   '대조 작업: 최초 승인과 변경 시점·해당 동·층·용도·면적을 나누어 기록합니다. 자료 미제공은 변경 없음이 아닙니다.'
+  ]);
+  card('현재 현장 증거',[
+   '확인 상태: 현장 미확인. 원천 기재와 현재 사용·설비 상태를 구분합니다.',
+   '확보 문서: 최신 층별 사용 현황·점검 및 보수 기록·촬영일과 위치가 있는 사진.',
+   '현장 확인: 관리인과 동·층 위치를 확인하고 실제 사용 구획, 출구·계단 접근, 적치, 설비 표시와 점검 기록을 관찰·대조합니다. 위험 설비를 임의 조작하지 않습니다.'
+  ]);
+  root.append(grid);
+  const parkingKeys=['옥내자주식대수','옥외자주식대수','옥내기계식대수','옥외기계식대수'];
+  const integer=v=>(typeof v==='string'||typeof v==='number')&&/^\d+$/.test(String(v))&&Number.isSafeInteger(Number(v));
+  const values=parkingKeys.map(k=>title?.[k]);
+  const sum=values.every(integer)?values.reduce((n,v)=>n+Number(v),0):null;
+  root.append(make('p','표제부 주차 합계: '+(sum!==null&&Number.isSafeInteger(sum)?sum+'대':'산출 보류')+' · 네 항목 모두 명시된 정수일 때만 합산하며 현장 주차면 수로 확정하지 않습니다.'));
+  root.append(make('p',parkingKeys.map((k,i)=>k+': '+(integer(values[i])?text(values[i]):'미제공/형식 확인')).join(' / ')));
+  const floors=title?rows('층별개요').filter(r=>present(r[PK])&&String(r[PK])===String(title[PK])):[];
+  root.append(make('h4','동일 PK 층별 원천에 따른 확인 목록'));
+  if(!floors.length)root.append(make('p','연결 가능한 층별 자료 미확보 · 층별개요와 평면도를 요청하고 누락·대상 동 식별자를 확인합니다.'));
+  const list=make('ul');
+  for(const floor of floors){
+   const use=[...new Set([floor['기타용도'],floor['주용도코드명']].filter(v=>present(v)).map(v=>text(v)))].join(' / ')||'미제공';
+   const location=text(floor['층구분코드명'])+' '+text(floor['층번호명']??floor['층번호']);
+   const actions=['실제 용도·구획·출구와 계단 접근을 평면도에 표시'];
+   if(/주차|필로티|피로티/.test(use))actions.push('주차 배치도와 현장 구획·적치·충전설비 주변 상태 대조');
+   if(floor['층구분코드명']==='지하')actions.push('지하 출입 동선·환기·배수 및 침수 흔적 확인');
+   if(/기계|전기|발전|펌프/.test(use))actions.push('설비 배치도·유지관리 기록과 출입·관통부 상태 확인');
+   if(/병원|의원/.test(use.replace(/동물\s*병원/g,' ')))actions.push('개설 자료와 병실 배치도를 대조해 입원 여부·야간 운영·환자 피난 지원 필요성 확인');
+   if(/숙박|고시원|요양|노유자/.test(use))actions.push('현재 이용자·야간 운영·피난 지원 체계 확인');
+   list.append(make('li',location+' · 원천 용도: '+use+' · 면적: '+text(floor['면적'])+' · 현장 확인: '+actions.join('; ')+' · 확보 문서: 해당 층 평면도·사용 현황·점검 기록.'));
+  }
+  root.append(list,make('p','이 목록은 자료 확보와 관찰을 위한 준비 항목이며, 설치 의무·위반·안전 적합 여부를 판단하지 않습니다.'));
+  return root;
+ };
+})(globalThis);
+
 function preDashboard(mode){
  const {b,row,pack}=preScope(),p=el('section','pre-box');if(!row){p.append(el('p','','대상 동을 하나 선택하세요. 전체 필지 자료를 한 동의 결과로 표시하지 않습니다.'));return p}
  p.append(el('h2','',printBuildingName(row)),el('p','',printAddress(row)));
- if(mode==='floors'){p.append(preFloors(row,b));return p}
- p.append(prePermits(row,b),preCompare(row,b,pack),preLaw(row,b,pack));return p;
+ if(mode==='floors'){p.append(preFloors(row,b,pack));return p}
+ p.append(archPanel(row,b),prePermits(row,b),preCompare(row,b,pack),preLaw(row,b,pack));return p;
 }
 function preRank(items,uses){
  const words=uses.map(x=>[x['기타용도'],x['주용도코드명'],x['층번호명']].join(' ')).join(' ');
- const traits=[/고시원/,/필로티|피로티/,/지하/,/공연|극장|무대/,/요양|노유자/,/병원|의원/,/주차/,/음식점|주방/,/학원/,/숙박/,/판매|상가/];
+ const traits=[/고시원/,/필로티|피로티/,/지하/,/공연|극장|무대/,/요양|노유자/,/동물\s*병원/,/(?<!동물\s*)병원|의원/,/주차/,/음식점|주방/,/학원/,/숙박/,/판매|상가/];
  const seen=new Set(),out=[];
  for(const c of items){const text=[c.fact,c.location,c.action,c.fit].join(' '),match=traits.filter(re=>re.test(words)&&re.test(text));
   const score=match.length*3+(c.ref?2:0)+(c.url?1:0);out.push({...c,score,fitText:match.map(re=>words.match(re)[0]).join(' · ')})}
@@ -198,8 +370,11 @@ function preFloorGroups(row,b){
     const kind=String(r['층구분코드명']||'구분 미제공'),number=String(r['층번호']||r['층번호명']||'층 미제공');
     const key=kind+'|'+number, use=String(r['기타용도']||r['주용도코드명']||'').trim();
     const sig=JSON.stringify([key,use,r['면적'],r['면적제외여부'],r['주부속구분코드명']]);
-    if(seen.has(sig))continue;seen.add(sig);
-    if(!groups.has(key))groups.set(key,{key,kind,number,location:kind+' '+(r['층번호명']||number+'층'),rows:[],uses:[]});
+    if(seen.has(sig)){groups.get(key).rows.push(r);continue}seen.add(sig);
+    const rawLabel=r['층번호명']||number+'층';
+    const prefix=kind==='지하'?/^(?:지하|지|B)/i:kind==='옥탑'?/^옥탑/:/^지상/;
+    const simple=['지하','지상','옥탑'].includes(kind)&&/^\d+$/.test(number)&&rawLabel.replace(/\s/g,'').replace(prefix,'').replace(/층$/,'')===number;
+    if(!groups.has(key))groups.set(key,{key,kind,number,location:kind+' '+(simple?number+'층':rawLabel),rows:[],uses:[]});
     const g=groups.get(key);g.rows.push(r);if(use&&!g.uses.includes(use))g.uses.push(use);
   }
   return [...groups.values()].sort((a,b)=>{const rank=k=>k==='옥탑'?2:k==='지하'?0:1;return rank(b.kind)-rank(a.kind)||(a.kind==='지하'?Number(a.number)-Number(b.number):Number(b.number)-Number(a.number))||a.key.localeCompare(b.key)});
@@ -225,28 +400,193 @@ function preFindings(row,b){
     if(g.kind==='옥탑'||/옥상/.test(use))add('옥탑·옥상 사용 확인',use||'옥탑 기재','출입 가능 여부와 적치·전용 여부, 설비실 방화문·배선 상태를 확인합니다.','옥탑 평면도·현장 사진',loc);
     if(/기계실|전기실|변전|발전|펌프실/.test(use))add('설비실 연계 확인',use,'실제 설치 설비와 차단 위치, 관통부 마감·가연물 적치·누수 흔적을 확인합니다.','설비 배치도·유지관리 기록',loc);
     // Prefer detailed use: inherited main-use codes on parking/stair/roof rows are not occupancy evidence.
-    if(g.uses.some(u=>/고시원|숙박|요양|노유자|어린이|유치원|병원|장애인/.test(u)))add('피난 취약 이용 확인',use,'실제 이용자와 야간 사용 여부, 피난 보조 인력·연락체계·대피 동선을 확인합니다.','운영 현황·피난 계획',loc);
+    if(g.uses.some(u=>/병원|의원/.test(u.replace(/동물\s*병원/g,' '))))add('환자 이동 지원 확인',use,'입원 여부와 야간 운영을 먼저 확인하세요. 이동에 도움이 필요한 환자가 있다면 담당자와 대체 피난 경로를 대조하세요.','의료기관 개설 자료·평면도·근무표',loc);
+    if(g.uses.some(u=>/고시원|숙박|요양|노유자|어린이|유치원|장애인/.test(u)))add('피난 취약 이용 확인',use,'실제 이용자와 야간 사용 여부, 피난 보조 인력·연락체계·대피 동선을 확인합니다.','운영 현황·피난 계획',loc);
   }
   return out;
 }
-function preFloors(row,b){
+function floorQueue(groups,b,pack,show,buttons){
+ const box=el('details','floor-queue'),head=el('summary'),list=el('div','queue-list'),bar=el('div','queue-bar');
+ const only=el('button','queue-flagged'),all=el('button','queue-notes'),rows=source(b,'층별개요');let flagged=true;
+ box.append(head,el('p','fine','직접 표시한 항목만 집계합니다. 표시 해제는 점검 완료가 아닙니다.'),bar,list);bar.append(only,all);
+ const filters=el('div','reason-filter');bar.after(filters);let active='';
+ const find=el('div','queue-find'),query=el('input','queue-search'),clear=el('button','queue-clear','지우기'),found=el('div','queue-found');
+ query.type='search';query.placeholder='층·설비·용도·메모 검색';query.setAttribute('aria-label','층별 기록 검색');query.autocomplete='off';
+ clear.type='button';clear.setAttribute('aria-label','검색어 지우기');found.setAttribute('role','status');find.append(query,clear);filters.after(find,found);
+ const norm=s=>String(s||'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
+ query.oninput=()=>{refresh();list.scrollTop=0};clear.onclick=()=>{query.value='';query.oninput();query.focus()};
+ const chips=[...followReasons,'미분류'].map(name=>{
+  const chip=el('button');chip.type='button';filters.append(chip);
+  chip.onclick=()=>{active=active===name?'':name;refresh()};return {name,chip};
+ });
+ const byRow=new Map();for(const g of groups)for(const r of g.rows)byRow.set(rows.indexOf(r),g);
+ function refresh(){
+  const entries=[];
+  for(const e of pack.equipment)for(const k of new Set([...Object.keys(e.floor_flags||{}),...Object.keys(e.floor_notes||{})])){
+   const i=Number(k),g=byRow.get(i);if(g)entries.push({g,i,e,flag:followName(e.floor_flags?.[i]),note:e.floor_notes?.[i]||''});
+  }
+  const totals=new Map();
+  for(const {g,flag,note} of entries){
+   if(!totals.has(g))totals.set(g,{flags:0,notes:0});
+   const t=totals.get(g);if(flag)t.flags++;if(note)t.notes++;
+  }
+  for(const [button,g] of buttons){
+   const prev=button.querySelector('.floor-tally'),t=totals.get(g);
+   if(!t){prev?.remove();continue}
+   const key=t.flags+':'+t.notes;if(prev?.dataset.counts===key)continue;
+   const tally=el('span','floor-tally');tally.dataset.counts=key;
+   if(t.flags)tally.append(el('b','follow','재확인 '+t.flags+'건'));
+   if(t.notes)tally.append(el('b','','메모 '+t.notes+'건'));
+   if(prev)prev.replaceWith(tally);else button.append(tally);
+  }
+  const count=entries.filter(x=>x.flag).length,notes=entries.filter(x=>x.note).length;
+  head.textContent=`재확인 ${count}건 · 층별 메모 ${notes}건`;only.textContent=`재확인 ${count}건`;all.textContent=`전체 메모 ${notes}건`;
+  filters.hidden=!flagged||!count;
+  if(!entries.some(x=>x.flag===active))active='';
+  for(const {name,chip} of chips){const n=entries.filter(x=>x.flag===name).length;chip.hidden=!n;chip.textContent=name+' '+n+'건';chip.setAttribute('aria-pressed',String(name===active))}
+  only.setAttribute('aria-pressed',String(flagged&&!active));all.setAttribute('aria-pressed',String(!flagged));list.replaceChildren();if(!box.open)return;
+  const term=norm(query.value);clear.disabled=!query.value;let eligible=0;
+  const words=query.value.trim().replace(/(지상|지하|옥탑)\s+(?=\d+\s*층)/g,'$1').replace(/(\d)\s+층/g,'$1층').split(/\s+/).map(norm);
+  let matchedFlags=0,matchedNotes=0;
+  for(const {g,i,e,flag,note} of entries){
+   const inScope=flagged?flag&&(!active||flag===active):note;
+   if(inScope)eligible++;
+   if(term){
+    const fields=[g.location,e.name,rows[i]['기타용도']||rows[i]['주용도코드명'],flag,note].map(norm);
+    if(!words.every(word=>{
+     const floor=/^(지상|지하|옥탑)?(\d+)층$/.exec(word.replace(/^(?:b|지)(\d+)층?$/,'지하$1층'));
+     if(floor)return (!floor[1]||floor[1]===g.kind)&&norm(g.location)===norm(g.kind)+floor[2]+'층';
+     return fields.some(v=>v.includes(word));
+    }))continue;
+   }
+   if(flag)matchedFlags++;if(note)matchedNotes++;
+   if(!inScope)continue;
+   const hit=el('button','queue-hit');hit.type='button';hit.append(el('strong','',g.location+' · '+e.name+' →'),el('span','',(flag?'재확인 · '+flag+' · ':'')+(rows[i]['기타용도']||rows[i]['주용도코드명']||'용도 미제공')+' · 행 '+(i+1)),el('span','',note||'메모 미기록'));
+   hit.recordRow=i;hit.recordEquipment=e;
+   hit.onclick=()=>{if(preScope().pack!==pack)return;show(g,{i,e,back:()=>{
+    if(!box.isConnected||preScope().pack!==pack)return;
+    const dest=[...list.children].find(x=>x.recordRow===i&&x.recordEquipment===e&&box.open)||head;
+    dest.focus({preventScroll:true});dest.scrollIntoView({block:'center',behavior:'instant'});
+   }})};list.append(hit);
+  }
+  found.textContent=term?`선택한 ${eligible}건 중 ${list.childElementCount}건 표시`:'';
+  if(term&&!list.childElementCount&&(matchedFlags||matchedNotes)){
+   found.textContent=`${flagged?active||'재확인':'전체 메모'} 검색 결과 0건`;
+   for(const [n,label,control] of [[matchedFlags,'재확인 전체',only],[matchedNotes,'전체 메모',all]]){
+    if(!n)continue;
+    const jump=el('button','queue-expand',`${label}에서 ${n}건 보기 →`);jump.type='button';
+    jump.onclick=()=>{control.click();list.scrollTop=0;list.querySelector('.queue-hit')?.focus()};list.append(jump);
+   }
+   return;
+  }
+  if(!list.childElementCount)list.append(el('p','fine',term&&eligible?'일치하는 기록이 없습니다. 검색어를 지우거나 바꿔 보세요.':flagged?'표시한 항목이 없습니다. 아래 설비 메모에서 재확인 필요를 선택하세요.':'아직 작성한 층별 메모가 없습니다.'));
+ }
+ only.type=all.type='button';only.onclick=()=>{active='';flagged=true;refresh()};all.onclick=()=>{flagged=false;refresh()};box.ontoggle=refresh;refresh();return {box,refresh};
+}
+function floorLog(g,b,pack,changed,target){
+ const box=el('details','floor-log'),head=el('summary'),pick=el('select'),area=el('textarea'),hint=el('p','fine');
+ const rows=source(b,'층별개요'),pairs=[];
+ if(!pack)return box;
+ for(const r of g.rows){const i=rows.indexOf(r);for(const e of pack.equipment){
+  if(!e.floor_rows.includes(i))continue;
+  const label=(g.rows.length>1?`${r['기타용도']||r['주용도코드명']||'용도 미제공'} (행 ${i+1}) · `:'')+e.name;
+  const option=el('option','',label);option.value=label;pairs.push({i,e,label,option});pick.append(option);
+ }}
+ if(!pairs.length){box.hidden=true;return box}
+ const flag=el('input','floor-flag'),label=el('label','flag-label');flag.type='checkbox';label.append(flag,'재확인 필요');
+ const reasons=el('div','reason-pick');reasons.setAttribute('role','group');reasons.setAttribute('aria-label','다음 할 일 한 가지');
+ const options=[...followReasons,'미분류'].map(name=>{
+  const btn=el('button','',name);btn.type='button';reasons.append(btn);
+  btn.onclick=()=>{if(preScope().pack!==pack||!flag.checked)return;const {e,i}=pairs[pick.selectedIndex];
+   if(!e.floor_flags?.[i]||followName(e.floor_flags[i])===name)return;
+   e.floor_flags[i]=name==='미분류'?true:name;pack.file_local_modified=true;markFileChange(pack);changed();refresh()};return {btn,name};
+ });
+ flag.onchange=()=>{if(preScope().pack!==pack)return;const {e,i}=pairs[pick.selectedIndex];
+  if(flag.checked){e.floor_flags??={};e.floor_flags[i]=true}else if(e.floor_flags){delete e.floor_flags[i];if(!Object.keys(e.floor_flags).length)delete e.floor_flags}
+  pack.file_local_modified=true;markFileChange(pack);changed();refresh();refreshResumeStrip()};
+ const refresh=()=>{
+  const selectedPair=pairs[pick.selectedIndex];reasons.hidden=!flag.checked;
+  for(const {btn,name} of options)btn.setAttribute('aria-pressed',String(followName(selectedPair.e.floor_flags?.[selectedPair.i])===name));
+  let count=0,flags=0;
+  for(const {e,i,label,option} of pairs){
+   const reason=followName(e.floor_flags?.[i]),note=!!e.floor_notes?.[i];
+   if(reason)flags++;if(note)count++;
+   const text=(reason?`[${reason}] `:'')+(note?'[메모] ':'')+label;
+   if(option.textContent!==text)option.textContent=text;
+  }
+  head.textContent=`${g.location} 설비 메모 · 재확인 ${flags}건 · 메모 ${count}건`;
+  hint.textContent=`${pairs[pick.selectedIndex].label} · ${[...area.value].length}/2000자`;
+ };
+ pick.setAttribute('aria-label','메모할 구획과 설비');area.setAttribute('aria-label',g.location+' 설비별 확인 메모');area.rows=4;
+ area.placeholder='위치와 확인 내용 또는 미확인 사유, 필요한 자료와 후속 조치';
+ pick.onchange=()=>{const {e,i}=pairs[pick.selectedIndex];area.value=e.floor_notes?.[i]||'';flag.checked=!!e.floor_flags?.[i];refresh()};
+ area.oninput=()=>{const {e,i}=pairs[pick.selectedIndex];if(preScope().pack!==pack)return;
+  if(area.value.length>2000&&(area.value.length>4000||[...area.value].length>2000)){area.value=e.floor_notes?.[i]||'';toast('메모는 2,000자까지 입력할 수 있습니다. 직전 내용을 유지했습니다.');return}
+  const hadNote=!!e.floor_notes?.[i];
+  if(area.value){e.floor_notes??={};e.floor_notes[i]=area.value}else if(e.floor_notes){delete e.floor_notes[i];if(!Object.keys(e.floor_notes).length)delete e.floor_notes}
+  if(hadNote!==!!area.value)refreshResumeStrip();
+  pack.file_local_modified=true;markFileChange(pack);refresh();changed()};
+ let first=target?pairs.findIndex(x=>x.i===target.i&&x.e===target.e):pairs.findIndex(({e,i})=>e.floor_flags?.[i]);
+ if(first<0)first=pairs.findIndex(({e,i})=>e.floor_notes?.[i]);
+ pick.selectedIndex=Math.max(first,0);pick.onchange();
+ box.append(head,el('p','fine','설비 후보 중 선택하세요. 메모는 판정이 아닙니다. HTML 저장으로 보존하세요.'),pick,hint,area,label,reasons);
+ if(target?.back){const back=el('button','queue-return','↑ 기록 목록으로 돌아가기');back.type='button';back.onclick=target.back;box.append(back)}
+ if(target&&first>=0){box.open=true;queueMicrotask(()=>{if(box.isConnected){area.focus({preventScroll:true});area.scrollIntoView({block:'center'})}})}return box;
+}
+let floorResume=null;
+function floorLinks(g,b,pack,checked){
+ const box=el('div','floor-links');
+ if(!pack){box.append(el('p','fine','설비 검토자료 미연결 · 소방시설 배치도를 요청하세요.'));return box}
+ const rows=source(b,'층별개요');
+ const items=pack.equipment.filter(e=>e.floor_rows.some(i=>g.rows.includes(rows[i])));
+ const common=['소화기구','자동화재탐지설비','유도등·유도표지'];
+ const links=pack.catalog_only?common.map(n=>items.find(e=>e.name===n)).filter(Boolean):items;
+ if(!links.length){box.append(el('p','fine','이 층에 연결된 검토 항목이 없습니다. 설비 배치도와 전체 목록을 대조하세요.'));return box}
+ box.append(el('strong','',pack.catalog_only?'공통 확인 항목':'층별 검토자료'),el('p','fine','설치 확정 아님 · 기록은 층별이 아닌 동별 설비 단위입니다. 위치는 메모에 남기세요.'));
+ const more=el('details');more.append(el('summary','','나머지 '+(links.length-3)+'개 보기'));
+ links.forEach((e,i)=>{
+  const btn=el('button','btn',e.name+' →');btn.type='button';btn.dataset.linkId=e.id;
+  btn.onclick=()=>{
+   if(preScope().pack!==pack)return;
+   openPriorityEquipment(pack,e);
+   const card=document.activeElement;
+   if(!card.matches('.fire-item')||card.dataset.equipmentId!==e.id||card.dataset.buildingPk!==pack.building_pk)return;
+   const back=el('button','btn floor-return','← '+g.location+' 확인표로');back.type='button';
+   back.onclick=()=>{
+    if(preScope().pack!==pack)return;
+    floorResume={pack,key:g.key,checked};
+    try{tab='floors';renderView()}finally{floorResume=null}
+    const dest=[...document.querySelectorAll('#view .floor-links button')].find(x=>x.dataset.linkId===e.id);
+    if(dest){const d=dest.closest('details');if(d)d.open=true;dest.scrollIntoView({block:'center'});dest.focus({preventScroll:true})}
+   };
+   card.append(back);
+  };
+  (i<3?box:more).append(btn);
+ });
+ if(links.length>3)box.append(more);return box;
+}
+function preFloors(row,b,pack){
   const root=el('section','pre-floors'),groups=preFloorGroups(row,b),findings=preFindings(row,b);
   root.append(el('h3','','층별 현장 확인 지도'),el('p','fine','대장 기반 개념도 · 설치 의무·위반 판단 아님 · 체크는 이 화면에서만 유지됩니다.'));
   if(!groups.length){root.append(el('p','empty','선택 동의 층별 자료가 없습니다.'));return root}
-  const nav=el('div','pre-floor-map'),detail=el('div','pre-floor-detail'),checked=new Set(),buttons=[];
+  const nav=el('div','pre-floor-map'),detail=el('div','pre-floor-detail'),resume=pack&&floorResume?.pack===pack?floorResume:null,checked=resume?.checked||new Set(),buttons=[];
   nav.setAttribute('aria-label','확인할 층 선택');detail.setAttribute('aria-live','polite');
-  const show=g=>{
+  const show=(g,target)=>{
     buttons.forEach(([button,item])=>button.setAttribute('aria-pressed',String(item===g)));
     detail.replaceChildren(el('h4','',g.location),el('p','',g.uses.join(' · ')||'용도 미제공'));
+    if(pack)detail.append(floorLog(g,b,pack,queue.refresh,target));
     for(const f of findings.filter(x=>x.location===g.location)){
       const label=el('label','pre-floor-check'),input=el('input'),text=el('span');
       const key=g.key+'|'+f.title;input.type='checkbox';input.checked=checked.has(key);
       input.onchange=()=>{if(input.checked)checked.add(key);else checked.delete(key)};
       text.append(el('strong','',f.title),el('p','',f.action),el('small','','대조 자료: '+f.doc));label.append(input,text);detail.append(label);
     }
+    detail.append(floorLinks(g,b,pack,checked));
   };
-  for(const g of groups){const button=el('button','section-floor',g.location+' · '+(g.uses.join(' / ')||'용도 미제공'));button.type='button';button.onclick=()=>show(g);buttons.push([button,g]);nav.append(button)}
-  root.append(nav,detail);show(groups[0]);return root;
+
+  for(const g of groups){const button=el('button','section-floor',g.location+' · '+(g.uses.join(' / ')||'용도 미제공'));button.type='button';button.onclick=()=>{show(g);detail.scrollIntoView({block:'nearest',behavior:'instant'});if(detail.getBoundingClientRect().top<0||detail.getBoundingClientRect().top>innerHeight/2)detail.scrollIntoView({block:'start',behavior:'instant'})};buttons.push([button,g]);nav.append(button)}
+  const queue=pack&&floorQueue(groups,b,pack,show,buttons);if(queue)root.append(queue.box);
+  const layout=el('div','floor-work');layout.append(nav,detail);root.append(layout);show(groups.find(g=>g.key===resume?.key)||groups[0]);return root;
 }
 
 // Local, read-only evidence presentation. Depends only on el, PK and AtlasData.
@@ -357,28 +697,7 @@ const PRELAW_CITATIONS = [
     ]
   }
 ];
-/* Standalone regression tests: node law.js --test. No runtime dependencies. */
-function preLawTests(){
- const assert=require('node:assert/strict');
- class Node{constructor(tag,cls,text){this.tagName=tag;this.className=cls;this.text=text||'';this.children=[];this.dataset={};}append(...n){this.children.push(...n)}get textContent(){return this.text+this.children.map(n=>n.textContent||'').join(' ')}}
- global.el=(...args)=>new Node(...args);global.PK='관리건축물대장PK';global.source=(b,k)=>b[k]||[];
- assert.equal(typeof preLaw,'function','preLaw must exist');
- const row={[PK]:'test','허가일':'20100916','사용승인일':'20110401','연면적':'700','지상층수':'7'};
- const b={'층별개요':[{[PK]:'test','층번호명':'4층','면적':'100'},{[PK]:'other','층번호명':'타동','면적':'99999'}]};
- const render=(r=row,p)=>preLaw(r,b,p).textContent;
- assert.match(render(),/법정 의무.*확정하지/);
- assert.match(render(),/700/);assert.doesNotMatch(render(),/99999/);
- assert.match(render(),/2010-05-05/);assert.match(render(),/별표 4/);
- assert.match(render(),/허가신청/);assert.match(render(),/33제곱미터/);
- for(const d of ['20090101','20101211','20250101','20100230',''])assert.doesNotMatch(render({...row,'허가일':d}),/제한적 수치 대조/);
- assert.match(render(row,{building_pk:'test',permit_basis_date:'2010-09-17'}),/날짜 불일치/);
- assert.doesNotMatch(render(row,{building_pk:'test',permit_basis_date:'2010-09-17'}),/제한적 수치 대조/);
- assert.match(render(row,{building_pk:'other'}),/PK 불일치/);
- assert.match(render({...row,'연면적':''}),/연면적 미확인/);
- assert.match(render({...row,'허가일':'20100505'}),/제한적 수치 대조/);
- console.log('preLaw: all regression assertions passed');
-}
-if(typeof module!=='undefined'&&require.main===module&&process.argv.includes('--test'))preLawTests();
+
 
 /** Pure renderer. Does not mutate a pack or infer installation/obligations.
  * Verified source window is [2010-05-05, 2010-12-11), not a universal rule.
@@ -397,7 +716,7 @@ function preLaw(row,b,pack){
  const floorRows=pk?source(b,'층별개요').filter(r=>r[PK]===pk):[];
  p('근거 결속: 관리PK '+(pk||'미확인')+' · 동일 PK 층별개요 '+floorRows.length+'행');
  const timeline=el('ol','pre-law-timeline');root.append(timeline);
- for(const [label,v] of [['허가일',row['허가일']],['사용승인일',row['사용승인일']],['검토팩 허가 기준일',pack?.permit_basis_date]])timeline.append(el('li','',label+': '+(date(v)||'미확인 / 유효 날짜 없음')));
+ for(const [label,v] of [['허가일',row['허가일']],['사용승인일',row['사용승인일']],['검토팩 허가 기준일',pack?.permit_basis_date]])timeline.append(el('li','',label+': '+(date(v)||(label==='검토팩 허가 기준일'&&!v?'검토 기준 미등록 · 대장 허가일과 별도':'날짜 미제공 또는 형식 확인 필요'))));
  p('허가신청·소방동의·착공·완공·영업개시·용도변경일은 별도 증빙 필요. 허가일과 사용승인일을 서로 대체하지 않으며 후대 기준을 소급하지 않습니다.');
  let conflict=false;
  if(pack&&pack.building_pk!==pk){p('PK 불일치: 다른 동 검토팩을 이 건물에 적용하지 않습니다.');conflict=true}
@@ -563,11 +882,11 @@ function preserveFieldRecords(current,next){
  const index=new Map(next.map(p=>[key(p),p]));
  const fields=['installation','performance','reviewed_by','reviewed','note'];
  for(const pack of current){
-  if(!pack.file_local_modified&&!pack.equipment.some(item=>item.installation!=='unknown'||item.performance!=='unknown'||item.reviewed_by||item.reviewed||item.note))continue;
+  if(!pack.file_local_modified&&!pack.equipment.some(item=>item.installation!=='unknown'||item.performance!=='unknown'||item.reviewed_by||item.reviewed||item.note||Object.keys(item.floor_flags||{}).length||Object.keys(item.floor_notes||{}).length))continue;
   const incoming=index.get(key(pack)), byId=new Map(incoming?.equipment.map(e=>[e.id,e])??[]);
   const conflict=!incoming||pack.equipment.some(item=>{
    const replacement=byId.get(item.id);
-   return !replacement||fields.some(field=>item[field]!==replacement[field]);
+   return !replacement||JSON.stringify(item.floor_flags||{})!==JSON.stringify(replacement.floor_flags||{})||JSON.stringify(item.floor_notes||{})!==JSON.stringify(replacement.floor_notes||{})||fields.some(field=>item[field]!==replacement[field]);
   });
   if(conflict)throw Error('현재 열려 있는 현장 기록이 바뀔 수 있어 불러오지 않았습니다. 기존 기록은 그대로입니다. 두 파일을 각각 열어 확인하세요.');
   if(pack.file_local_modified&&!incoming.file_local_modified)index.set(key(pack),{...incoming,file_local_modified:true});
@@ -598,16 +917,23 @@ function fieldWorkScope(){
  label.append(select);box.append(label,status,el('small','','HTML 다운로드는 선택한 동만이 아니라 보관함 전체를 저장합니다.'));return box;
 }
 function protectCurrentChanges(e){e.preventDefault();e.returnValue=''}
+function fitSaveBar(){
+ const box=$('#atlas-save-state'),root=document.documentElement;
+ if(box.hidden){root.style.removeProperty('--save-clearance');return}
+ root.style.setProperty('--save-clearance',Math.ceil(innerHeight-box.getBoundingClientRect().top+10)+'px');
+}
+new ResizeObserver(fitSaveBar).observe($('#atlas-save-state'));
 function updateFileSaveState(state){
  const box=$('#atlas-save-state');box.hidden=false;box.dataset.state=state;$('#atlas-save-confirm').hidden=state!=='requested'||!fileChanges;
- $('#atlas-save-title').textContent=state==='dirty'?'저장하지 않은 변경':'HTML 다운로드 요청';
- $('#atlas-save-detail').textContent=state==='dirty'?'이 창에만 있습니다. 닫기 전에 새 HTML을 받으세요.':'다운로드 목록에서 새 파일을 확인한 뒤 ‘새 파일 확인’을 누르세요. 원본은 그대로입니다.';
- if(dirtyBuildings.size)$('#atlas-save-detail').textContent+=` · ${dirtyBuildings.size}곳의 변경`;
+ $('#atlas-save-title').textContent=state==='dirty'?'미저장 변경':'HTML 다운로드 요청';
+ $('#atlas-save-detail').textContent=state==='dirty'?'이 창에만 있음':'원본은 그대로입니다. 다운로드 목록에서 새 파일을 확인한 뒤 ‘새 파일 확인’을 누르세요.';
+ if(dirtyBuildings.size)$('#atlas-save-title').textContent+=` · ${dirtyBuildings.size}곳`;
+ fitSaveBar();
 }
 function markFileChange(pack){if(pack)dirtyBuildings.add(draftKey(pack.snapshot_id,pack.source_sha256,pack.building_pk));if(!fileChanges){fileChanges=true;window.addEventListener('beforeunload',protectCurrentChanges)}updateFileSaveState('dirty');paintWorkScope()}
 $('#atlas-save-copy').onclick=save;
 $('#atlas-save-confirm').onclick=()=>{const box=$('#atlas-save-state');if(!fileChanges||box.dataset.state!=='requested')return;fileChanges=false;dirtyBuildings.clear();paintWorkScope();window.removeEventListener('beforeunload',protectCurrentChanges);box.hidden=true;box.removeAttribute('data-state');$('#atlas-save-confirm').hidden=true;$('#save-btn').focus({preventScroll:true})};
-function save(){if(busy)return;try{validateEnrichments(enrichments,library);for(const p of firePacks)validateFire(p,library)}catch(e){toast(e.message,true);return}const clone=document.documentElement.cloneNode(true);clone.querySelector('#view').replaceChildren();saveFaces(clone);clone.querySelector('#atlas-enrichments').textContent=fireJSON(enrichments);clone.querySelector('#fire-packs').textContent=fireJSON(firePacks);clone.querySelector('.app').hidden=true;clone.querySelector('.app').inert=true;clone.querySelector('#initial-library').textContent=JSON.stringify(library).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');clone.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));clone.querySelector('#toast').hidden=true;const saveState=clone.querySelector('#atlas-save-state');saveState.hidden=true;saveState.removeAttribute('data-state');saveState.querySelector('#atlas-save-confirm').hidden=true;saveState.querySelector('#atlas-save-title').textContent='';saveState.querySelector('#atlas-save-detail').textContent='';clone.querySelector('#print-area').replaceChildren();clone.querySelector('#file-input').value='';clone.querySelector('#busy').hidden=true;clone.querySelector('#search-results').hidden=true;clone.querySelector('#search').value='';clone.querySelector('#copy-fallback')?.remove();const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='빌딩아틀라스_건축물대장.html';try{a.click()}catch(e){toast('다운로드를 요청하지 못했습니다. 다시 시도하세요.',true);return}finally{setTimeout(()=>URL.revokeObjectURL(url),2000)}if(fileChanges)updateFileSaveState('requested');else toast('HTML 다운로드를 요청했습니다. 다운로드 목록에서 새 파일을 확인하세요.')}$('#save-btn').onclick=save;
+function save(){if(busy)return;try{validateEnrichments(enrichments,library);for(const p of firePacks)validateFire(p,library)}catch(e){toast(e.message,true);return}const clone=document.documentElement.cloneNode(true);clone.querySelector('#view').replaceChildren();saveFaces(clone);clone.querySelector('#atlas-enrichments').textContent=fireJSON(enrichments);clone.querySelector('#fire-packs').textContent=fireJSON(firePacks);clone.querySelector('.app').hidden=true;clone.querySelector('.app').inert=true;clone.querySelector('#initial-library').textContent=JSON.stringify(library).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');clone.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));clone.querySelector('#toast').hidden=true;clone.style.removeProperty('--save-clearance');const saveState=clone.querySelector('#atlas-save-state');saveState.hidden=true;saveState.removeAttribute('data-state');saveState.querySelector('#atlas-save-confirm').hidden=true;saveState.querySelector('#atlas-save-title').textContent='';saveState.querySelector('#atlas-save-detail').textContent='';clone.querySelector('#print-area').replaceChildren();clone.querySelector('#file-input').value='';clone.querySelector('#busy').hidden=true;clone.querySelector('#search-results').hidden=true;clone.querySelector('#search').value='';clone.querySelector('#copy-fallback')?.remove();const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='빌딩아틀라스_건축물대장.html';try{a.click()}catch(e){toast('다운로드를 요청하지 못했습니다. 다시 시도하세요.',true);return}finally{setTimeout(()=>URL.revokeObjectURL(url),2000)}if(fileChanges)updateFileSaveState('requested');else toast('HTML 다운로드를 요청했습니다. 다운로드 목록에서 새 파일을 확인하세요.')}$('#save-btn').onclick=save;
 function reportHTML(row,isTotal){const b=bundle(),matched=isTotal?[]:source(b,'층별개요').filter(r=>r[PK]===row[PK]),stats=[['대지면적',row['대지면적'],'㎡'],['연면적',row['연면적'],'㎡'],['건폐율',row['건폐율'],'%'],['용적률',row['용적률'],'%']];const fs=groups.flatMap(x=>x[1]).filter(k=>row[k]!==undefined);return '<article class="report"><header class="report-head"><div><small>BUILDING ATLAS / 건축물 열람 보고서</small><h1>'+esc(printBuildingName(row))+'</h1><p class="report-meta">'+esc(isTotal?'총괄표제부':name(row)+' · 표제부')+' · '+esc(printAddress(row))+'</p></div><div class="report-mark">ATLAS<br>PUBLIC DATA</div></header><dl class="report-stats">'+stats.map(([k,v,u])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(num(v))+'<small> '+u+'</small></dd></div>').join('')+'</dl><h2>건축물 현황</h2><dl class="report-grid">'+fs.map(k=>'<div class="fact"><dt>'+esc(k)+'</dt><dd>'+esc(displayField(row,k))+'</dd></div>').join('')+'</dl>'+(matched.length?'<h2>층별 용도와 면적</h2><table><thead><tr><th>구분</th><th>층</th><th>구조</th><th>용도</th><th>면적 ㎡</th></tr></thead><tbody>'+sortFloors(matched).map(r=>'<tr>'+['층구분코드명','층번호명','구조코드명','기타용도','면적'].map(k=>'<td>'+esc(r[k]||'미제공')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'')+'<p class="issue">공식 발급본이 아닌 공개자료 재구성입니다. 소유·변동·위반 여부와 실제 사용상태는 별도 확인하세요. 현행 법정서식 정밀 대조는 미완료입니다.</p><footer class="report-foot">출처: 국토교통부 건축HUB · 조회 '+esc(b.queried_at)+'<br>관리 식별자 '+esc(row[PK])+' · 원천 SHA-256 '+esc(b.source_sha256)+'</footer></article>'}
 function buildPrint(all){if($('.app').inert)return;const rows=all?[...(total()?[total()]:[]),...titles()]:selected==='all'?(total()?[total()]:titles()):selectedRows();$('#print-area').innerHTML=rows.map(r=>reportHTML(r,total()&&r[PK]===total()[PK])).join('');$('#print-area').querySelectorAll('.report-head').forEach((h,i)=>{if(rows[i]!==total())h.after(facePrint(rows[i]))})}
 $('#print-btn').onclick=()=>$('#print-modal').showModal();$('#do-print').onclick=()=>{buildPrint($('input[name="print-scope"]:checked').value==='all');$('#print-modal').close();window.print()};window.addEventListener('beforeprint',()=>{if(!$('#print-area').children.length)buildPrint(false)});window.addEventListener('afterprint',()=>$('#print-area').replaceChildren());

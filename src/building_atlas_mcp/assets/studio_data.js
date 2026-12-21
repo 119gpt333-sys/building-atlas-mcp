@@ -15,7 +15,7 @@ function parse(text,permit=false){
  const out={type:m[1],total:Number(m[2].replaceAll(',','')),page:Number(m[3]),rows:[]};
  if(out.total===0){if(!/^\s*(?:총\s*0건\n)?유형=[^\n]+ · 전체 0건 · page=\d+\n(?:조회 결과가 없습니다\.?|데이터가 없습니다\.?|총 0건)(?:\n출처: [^\n]+)?\s*$/.test(text))throw Error('0건 응답에 행이 있거나 형식이 모순됩니다.');return out}
  const lines=text.split(/\r?\n/),hi=lines.findIndex(s=>s.includes(pk));if(hi<0)throw Error('관리 식별자 열 없음');
- const header=lines[hi],tokens=[...header.matchAll(/내진 설계 적용 여부|\S+/g)],names=tokens.map(m=>m[0]);if(new Set(names).size!==names.length)throw Error('중복 헤더');
+ const header=lines[hi],tokens=[...header.matchAll(/(?:내진 설계 적용 여부|내진 능력)(?!\S)|\S+/g)],names=tokens.map(m=>m[0]);if(new Set(names).size!==names.length)throw Error('중복 헤더');
  const ends=tokens.map(m=>Array.from(header.slice(0,m.index+m[0].length)).length),starts=[0,...ends.slice(0,-1).map(n=>n+1)];
  for(const line of lines.slice(hi+1)){if(!line.trim()){if(out.rows.length)break;else continue}if(line.startsWith('출처:'))break;const chars=Array.from(line);if(chars.length>ends.at(-1)||ends.slice(0,-1).some(e=>e<chars.length&&chars[e]!==' '))throw Error('원문 열 경계 불일치');const row={};names.forEach((k,i)=>row[k]=chars.slice(starts[i],ends[i]).join('').trim());if(!/^\d+$/.test(row[pk]||''))throw Error('관리 식별자 오류');out.rows.push(row)}
  if(!out.rows.length)throw Error('원문 행 누락');return out;
@@ -31,6 +31,15 @@ async function validate(b){
  for(const s of b.sources){if(!Array.isArray(s.rows)||!Number.isInteger(s.total)||s.total!==s.rows.length||!Array.isArray(s.pages)||!s.pages.length||new Set(s.pages).size!==s.pages.length)throw Error(s.type+': 원천·건수 오류');const rows=[];for(let i=0;i<s.pages.length;i++){const p=parse(s.pages[i]);if(p.type!==s.type||p.total!==s.total||p.page!==i+1||(s.pages.length>1&&!p.rows.length))throw Error(s.type+': 페이지·유형·총건수 불일치');if(p.region&&(p.region[0]!==region.sigungu_code||p.region[1]!==region.bdong_code))throw Error('빈 결과 지역 불일치');rows.push(...p.rows)}if(stable(rows)!==stable(s.rows)||new Set(rows.map(stable)).size!==rows.length)throw Error(s.type+': 원문 대응 오류');for(const row of rows){if(Object.values(row).some(v=>typeof v!=='string')||norm(row['대지위치'])!==addr||row['대지구분코드']!=='0'||!/^\d+$/.test(row['번']||'')||!/^\d+$/.test(row['지']||'')||Number(row['번'])!==Number(region.bun)||Number(row['지'])!==Number(region.ji||'0'))throw Error('원천 주소 불일치')}}
  const titles=b.sources.find(s=>s.type==='표제부').rows,pks=titles.map(r=>r['관리건축물대장PK']);if(!titles.length||new Set(pks).size!==pks.length||titles.some(r=>!((r['대장구분코드명']==='일반'&&r['대장종류코드명']==='일반건축물')||(r['대장구분코드명']==='집합'&&r['대장종류코드명']==='표제부'))))throw Error('일반/일반건축물 또는 집합/표제부 확인 필요');const totals=b.sources.find(s=>s.type==='총괄표제부').rows;if(totals.length>1)throw Error('총괄표제부 복수');const all=new Set([...pks,...totals.map(r=>r['관리건축물대장PK'])]);for(const s of b.sources)if(s.rows.some(r=>!all.has(r['관리건축물대장PK'])))throw Error('연결되지 않은 관리 식별자');if(b.sources.find(s=>s.type==='층별개요').rows.some(r=>!pks.includes(r['관리건축물대장PK'])))throw Error('층별 식별자 불일치');
  if('public_ledger' in b)await verifyPublic(b,titles);
+ if('arch_context' in b){
+  const c=b.arch_context,check=v=>{if(!v)throw Error('ArchHub 참고자료 결속·형식 또는 해시 불일치')};
+  check(c&&Object.keys(c).sort().join(',')==='base,items,mode,original_query,queried_at,sha256'&&c.base===b.source_sha256&&c.original_query===b.queried_at&&['auto','full'].includes(c.mode));
+  check(typeof c.queried_at==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(c.queried_at)&&Number.isFinite(Date.parse(c.queried_at))&&new Date(c.queried_at).toISOString()===c.queried_at.replace('Z','.000Z'));
+  check(Array.isArray(c.items)&&c.items.length<=12);
+  for(const i of c.items){check(i&&Object.keys(i).sort().join(',')==='reason,status,text,tool');for(const [k,n] of Object.entries({tool:100,status:60,text:65536,reason:1024}))check(typeof i[k]==='string'&&Array.from(i[k]).length<=n);check(i.tool.trim()&&/^[a-z_]+$/.test(i.status))}
+  check(new Set(c.items.map(i=>i.tool)).size===c.items.length);
+  const {sha256,...body}=c;check(sha256===await digest(body));
+ }
  return true;
 }
 const books=new WeakMap();

@@ -24,8 +24,8 @@ def parse_table(text, *, permit=False):
         if int(typ[2].replace(',',''))==0:return {'type':typ[1],'total':0,'page':int(typ[3]),'rows':[],'format':'empty'}
         raise ValueError('Table has no management PK header')
     header=lines[hi]
-    # Only known multi-word header is coalesced; unknown format must be reviewed.
-    matches=list(re.finditer(r'내진 설계 적용 여부|\S+',header))
+    # Match only complete known multi-word headers, preserving column offsets.
+    matches=list(re.finditer(r'(?:내진 설계 적용 여부|내진 능력)(?!\S)|\S+',header))
     names=[m.group() for m in matches]
     if len(set(names))!=len(names):raise ValueError('Duplicate/ambiguous column headers')
     ends=[m.end() for m in matches];starts=[0]+[x+1 for x in ends[:-1]]
