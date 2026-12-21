@@ -8,6 +8,14 @@ def canonical_hash(value):
 def evidence(bundle):
  return {'region_response':bundle.get('region_response',''),'sources':[{'type':s['type'],'pages':s.get('pages',[])} for s in bundle.get('sources',[])]}
 def ws(text):return ' '.join(text.split())
+def region_matches(label,raw):
+ rows=re.findall(r'^([^\n]+?)[ \t]+([0-9]{5})[ \t]+([0-9]{5})[ \t]*\r?$',raw,re.M)
+ count=re.match(r'^총 ([0-9]+)건\s',raw)
+ if count and count[1]!=str(len(rows)):return []
+ if len(rows)<=1:return rows
+ if not count or len(rows)>=20 or len(label.split())<3:return []
+ return [row for row in rows if ws(row[0])==ws(label)]
+
 def validate(bundle):
  errors=[];warnings=['공식 발급본이 아닌 공개자료 재구성입니다.','현행 법정서식 세부 배치·치수는 미대조입니다.','위반건축물·소유자·변동사항·현황도는 이 조회로 확인하지 않습니다.','원천 생성일자는 조회시각 및 최신 현황 보증일과 다릅니다.']
  sources=bundle.get('sources',[])
@@ -31,9 +39,9 @@ def validate(bundle):
   if len({canonical_hash(r) for r in s['rows']})!=len(s['rows']):errors.append(typ+': 동일 원천 행 중복')
  # Bind input, unique region code response, query parameters, and every source lot.
  region=bundle.get('region',{});region_raw=bundle.get('region_response','')
- candidates=re.findall(r'^([^\n]+?)\s+(\d{5})\s+(\d{5})\s*$',region_raw,re.M)
+ candidates=region_matches(bundle.get('input_address','').rsplit(None,1)[0] if bundle.get('input_address','').strip() else '',region_raw)
  expected_address=''
- match=re.fullmatch(r'(.+(?:동|읍|면|리))\s+([1-9]\d{0,3})(?:-([1-9]\d{0,3}))?\s*',bundle.get('input_address',''))
+ match=re.fullmatch(r'(.+(?:동|읍|면|리|[1-9][0-9]?가))\s+([1-9]\d{0,3})(?:-([1-9]\d{0,3}))?\s*',bundle.get('input_address',''))
  if len(candidates)!=1 or not match:errors.append('주소·지역 증거 누락·모호·지원범위 밖')
  else:
   label,sigungu,bdong=candidates[0];label=ws(label)

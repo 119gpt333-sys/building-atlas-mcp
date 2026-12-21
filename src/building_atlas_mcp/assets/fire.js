@@ -268,7 +268,8 @@ async function fireInspectionPrint(mode,onlyPack=null){
 function printFloorNotes(s,e){
  const rows=source(bundle(),'층별개요');
  for(const i of new Set([...Object.keys(e.floor_notes||{}),...Object.keys(e.floor_flags||{})])){
-  const v=(e.floor_flags?.[i]?'[재확인 요청] '+followName(e.floor_flags[i])+' · ':'')+(e.floor_notes?.[i]||'메모 미기록');
+  const note=floorMemo(e,i);if(!note&&!e.floor_flags?.[i])continue;
+  const v=(e.floor_flags?.[i]?'[재확인 요청] '+followName(e.floor_flags[i])+' · ':'')+(note||'메모 미기록');
   const r=rows[i];s.append(el('p','inspection-note',`층별 메모 · ${r['층구분코드명']||''} ${r['층번호명']||r['층번호']||'층 미제공'} · ${r['기타용도']||r['주용도코드명']||'용도 미제공'} (행 ${Number(i)+1}) : ${v}`));
  }
 }

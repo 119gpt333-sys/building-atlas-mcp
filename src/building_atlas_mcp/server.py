@@ -8,7 +8,7 @@ GUIDE='''Building Atlas MCP — 사용 규칙
 첫 화면과 모든 탭의 본문 최상단에 건물별 주요 설비 5가지 및 필수 확인 계획을 표시합니다. priority_analysis에 근거 있는 선정 사유·대상 위치·핵심 확인·증거·한계를 등록하세요. 새 분석은 상위 5개 각각에 installation_basis(220자 이내 한 줄)로 적용 시점·조문·확인된 규모/용도 및 중요한 예외를 요약하세요. 이 필드는 법정 설치대상 검토 근거이며 실제 설치 증빙이나 성능과 구분합니다. 공식 근거가 없으면 미확인으로 표시하세요. 이는 조사 우선순위 권고이며 법정 설치의무 확정이 아닙니다. 기본은 5개입니다. 조사자가 대규모·복합 건물의 개별 근거를 검토한 경우에만 priority_analysis.selected를 6~10개의 명시적 작성 항목으로 확장할 수 있습니다. 기존 설비 ID 중복 없이 정수 rank 1..N을 작성하세요. 규모의 법정 기준으로 자동 확대하거나 일반 항목을 채우지 마세요. 화면의 선택 확장과 별도 확장 출력에서만 추가 항목을 표시하며 기본 요약·조언 및 주요5개 출력은 5개를 유지합니다. 전체 설비 검토는 소방 탭에 보존합니다. 미제공 시 원천 사실 기반 임시 후보를 표시하며 기본 초안을 완료로 보지 않습니다.
 필수: 일반 건물 분석에도 소방시설 설치대상 검토 섹션을 항상 포함합니다. export_html은 기본 후보 검토팩을 표시합니다. 근거 미확보는 판정보류이며 후보 목록은 건물별 조사 결론이 아닙니다. 공식 시점별 근거를 연구하여 atlas_import_fire_pack으로 별도 버전 저장 후 내보내세요. 자동 법규판정 엔진이 아닙니다.
 0. 사용자가 주소와 ‘안전조사용 준비자료 만들어줘’, ‘화재안전조사 준비’, ‘안전조사 자료’, ‘점검 준비자료’처럼 짧게 요청하면 atlas_prepare_inspection(address)로 기본 초안을 생성한 뒤 건물별 실질 검토팩을 보강합니다. 기본 도구의 completed는 원천·조사 건·기본 HTML 생성 완료일 뿐 법규 조사 완료가 아닙니다. 판정보류 후보만으로 완료를 대신하지 말고, 전체 층별 사실·허가 당시/현행/후속변경 공식 근거·미해결 조건·우선 현장 동선·통제시험 안전·미확보 범위를 갖춘 실질 검토팩 보강 전에는 준비 완료로 보고하지 마세요. 사용자가 MCP 이름·설치상태 기본값·HTML 출력·관리PK·도구 순서를 말할 필요가 없습니다. ‘방화동 830-1 안전조사용 준비자료 만들어줘’에서 주소만 추출해 도구에 전달하세요. 일반 지번이 유일하게 확인되지 않으면 지역을 질문하고 추측하지 않습니다. 성공 후 HTML 경로를 제공하고, partial/failed는 그대로 알립니다.
-1. atlas_lookup에는 시·군·구·동이 명확한 일반 지번주소를 전달합니다. 도로명·산번지·호실은 확인 없이 변환하지 않습니다.
+1. 도로명·건물명으로 확인한 후보 지번은 atlas_lookup에 expected_road(시도부터 건물번호까지)·expected_name(대장상 건물명)을 아는 범위에서 함께 전달해 같은 동에서 정확히 대조합니다. 불일치 시 조건을 빼고 재시도하지 마세요. 전유공용면적 limit은 미수집입니다. atlas_lookup에는 시·군·구·동이 명확한 일반 지번주소를 전달합니다. 도로명·산번지·호실은 확인 없이 변환하지 않습니다.
 2. atlas_list_snapshots로 기존 자료를 찾을 수 있지만 보존본은 조회일 당시 자료입니다. 조회 실패를 캐시 성공으로 감추지 않습니다.
 3. atlas_inspection_plan은 건축사실 기반 조사준비 권고입니다. 법정 설비 설치대상·적합·위반·처분의 자동결론이 아닙니다.
 4. 허가신청·소방동의·착공·완공·변경을 구분하고, 법규 판단은 당시·현행 공식 law.go.kr 문언·부칙·면제와 현장 증거를 별도로 확인합니다.
@@ -56,9 +56,14 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   return service.status()
  @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
  @inspection_rules
- async def atlas_lookup(address:str,arch_mode:str="auto")->dict:
+ async def atlas_lookup(address:str,arch_mode:str="auto",expected_road:str|None=None,expected_name:str|None=None)->dict:
   """arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 일반 지번주소를 공개 건축HUB MCP에서 실조회·검증하여 로컬 불변 조회본으로 저장합니다. 기본개요·필지 인허가와 집합건물의 전유부·전유공용면적을 추가 조회합니다. 필지 허가는 동별 허가로 간주하지 마세요. 주소 외 조사기록은 전송하지 않습니다. 장애를 빈 결과·캐시로 대체하지 않습니다."""
-  return await service.lookup(address,arch_mode)
+  return await service.lookup(address,arch_mode,expected_road,expected_name)
+ @server.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=True))
+ async def atlas_address_candidates(query:str,verify:bool=False)->dict:
+  """공개 건물명 또는 도로명과 번호를 dorojuso.kr로 전송하여 지번 후보를 찾습니다. 개인정보·조사 내용 금지. verify=True이면 첫 화면 단일 일치만 건축HUB로 대조합니다. 복수 후보는 사용자 확인, title_match도 동과 범위 재확인 필요. 자동 저장하지 않습니다."""
+  from .address_candidates import search
+  return await search(query,verify)
  @server.tool(annotations=write)
  def atlas_import_bundle(bundle:dict)->dict:
   """보존한 6종 대장 bundle을 원문·주소·해시·PK까지 재검증해 가져옵니다. 임의 HTML·경로는 받지 않습니다."""

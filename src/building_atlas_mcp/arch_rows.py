@@ -75,6 +75,46 @@ def _signature(row, typ, remote=False):
     return (pk, *(_number(x) for x in values[1:]))
 
 
+async def title_probe(region, expected):
+    """One diagnostic page only; never substitute these rows for a snapshot."""
+    key = os.environ.get('ATLAS_DATA_GO_KR_KEY')
+    if not key:
+        return 'not_configured'
+    try:
+        lot = dict(sigunguCd=region['sigungu_code'], bjdongCd=region['bdong_code'],
+                   platGbCd='0', bun=region['bun'].zfill(4), ji=(region['ji'] or '0').zfill(4))
+        if not all(re.fullmatch('[0-9]{5}', lot[x]) for x in ('sigunguCd','bjdongCd')) or not all(re.fullmatch('[0-9]{4}', lot[x]) for x in ('bun','ji')):
+            return 'invalid_request'
+        params = dict(lot, serviceKey=key, _type='json', numOfRows=100, pageNo=1)
+        data = await asyncio.wait_for(asyncio.to_thread(_request, OPERATIONS['표제부'], params), 12)
+        response = data['response']
+        if response['header']['resultCode'] != '00':
+            return 'api_error'
+        body = response['body']
+        total = _integer(body['totalCount'])
+        if _integer(body['pageNo']) != 1 or _integer(body['numOfRows']) != 100:
+            return 'invalid_response'
+        items = body['items']
+        rows = [] if items in ('', None, {}) else items['item']
+        if isinstance(rows, dict):
+            rows = [rows]
+        if not isinstance(rows, list) or len(rows) != min(total, 100):
+            return 'invalid_response'
+        seen = set()
+        for row in rows:
+            if row['platPlc'] != expected or any(str(row[k]) != v for k,v in lot.items()):
+                return 'address_conflict'
+            pk = str(row['mgmBldrgstPk'])
+            if not re.fullmatch('[0-9]{1,100}', pk) or pk in seen:
+                return 'invalid_response'
+            seen.add(pk)
+        return 'limit' if total > 100 else 'same_lot_rows' if total else 'empty'
+    except (OSError, http.client.HTTPException):
+        return 'network'
+    except Exception:
+        return 'invalid_response'
+
+
 async def fetch_rows(bundle):
     """Return only a bounded status; missing credentials make no network call."""
     key = os.environ.get('ATLAS_DATA_GO_KR_KEY')

@@ -1,5 +1,5 @@
 // Parsed only from the validated page set belonging to this particular library entry.
-const publicStatus={failed:'조회 실패',rejected:'원문 검증 보류',limit:'용량 한도',empty:'조회 결과 0건',ok:'조회됨'};
+const publicStatus={failed:'조회 실패',rejected:'원문 검증 보류',limit:'수집 한도 초과 · 상세자료 미수집(0건 아님)',empty:'조회 결과 0건',ok:'조회됨'};
 const publicType=i=>i.kind==='permit'?'건축인허가 기본개요':i.type;
 function publicSources(p,b){
  const tables=AtlasData.publicTables(b);if(!tables)return;

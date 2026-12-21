@@ -54,15 +54,22 @@ class AtlasService:
   if b.get('validation')!=result and b.get('validation') is not None:b['previous_validation']=b['validation']
   b['validation']=result
   return self.store.import_snapshot(b)
- async def lookup(self,address,arch_mode="auto"):
+ async def lookup(self,address,arch_mode="auto",expected_road=None,expected_name=None):
   from .collector import lookup
   if arch_mode not in ('auto','full','off'):raise ValueError('arch_mode: auto, full, off')
-  b=await lookup(address)
+  b=await lookup(address,diagnose_empty=True) if arch_mode=='full' else await lookup(address)
+  check={}
+  if expected_road is not None or expected_name is not None:
+   from .collector import match_titles,LookupFailure
+   titles=next(s['rows'] for s in b['sources'] if s['type']=='표제부')
+   keys=match_titles(titles,expected_road,expected_name)
+   if not keys:raise LookupFailure('표제부 대상 대조',None,'address','동일 표제부에서 도로명·건물명 조건 확인 불가 · 저장 중단')
+   check={'matched_building_pks':keys,'scope_notice':'조건 일치 후보입니다. 조회본은 전체 필지이며 개별 동은 별도 확인하세요.'}
   from .arch_bridge import attach
   arch_summary=await attach(b,arch_mode)
   from .public_ledger import summary
   extra=summary(b) if 'public_ledger' in b else {}
-  return {**self.import_bundle(b),**extra,'arch_summary':arch_summary}
+  return {**self.import_bundle(b),**extra,**check,'arch_summary':arch_summary}
  async def prepare_inspection(self,address,arch_mode="auto"):
   """Address-only workflow: live lookup, unknown-state cases, real Atlas HTML."""
   from .collector import address_parts
