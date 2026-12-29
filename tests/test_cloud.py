@@ -12,7 +12,7 @@ class CloudTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 create_app()
 
-    def test_status_only_over_authenticated_http(self):
+    def test_allowlist_over_authenticated_http(self):
         with patch.dict('os.environ', {'ATLAS_CLOUD_TOKEN': 't' * 48}):
             app = create_app()
         with TestClient(app, base_url='http://127.0.0.1') as client:
@@ -32,7 +32,7 @@ class CloudTest(unittest.TestCase):
             init = rpc('initialize', {'protocolVersion': '2025-11-25', 'capabilities': {}, 'clientInfo': {'name': 'test', 'version': '1'}})['result']
             headers['MCP-Protocol-Version'] = init['protocolVersion']
             tools = rpc('tools/list')['result']['tools']
-            self.assertEqual([tool['name'] for tool in tools], ['atlas_status'])
+            self.assertEqual({tool['name'] for tool in tools}, {'atlas_status', 'atlas_previsit_brief'})
             result = rpc('tools/call', {'name': 'atlas_status', 'arguments': {}})['result']['structuredContent']
             self.assertEqual(set(result), {'name', 'version', 'transport', 'mode'})
             self.assertEqual(result['transport'], 'streamable-http')
