@@ -10,6 +10,7 @@ from .public_ledger import checked_rows
 from .lookup_errors import retry_call
 
 TOTAL_TIMEOUT = 120
+AUTO_LIMIT = 5
 MAX_TEXT = 6000
 REFERENCE = '필지 참고용·원문 대조 필요. 개별 건물 동일성 및 법적 판단 미확인.'
 
@@ -66,7 +67,7 @@ def _summary(label, text):
 
 async def _collect(call, bundle, labels, items):
     base = {k:bundle['region'][k] for k in ('sigungu_code','bdong_code','bun','ji')}
-    for label in labels:
+    async def fetch(label):
         try:
             if label.startswith('building_data:permit:'):
                 typ = label.split(':')[-1]
@@ -86,7 +87,14 @@ async def _collect(call, bundle, labels, items):
                     item = _summary(label,raw)
         except Exception:
             item = _item(label,'failed',reason='조회 또는 응답 검증 실패. 원문·오류 상세는 저장하지 않습니다.')
-        items.append(item)
+        return item
+    for i in range(0,len(labels),4):
+        batch=labels[i:i+4]
+        start=len(items)
+        items.extend(_item(label,'failed',reason='조회 미완료 · 시간 제한 또는 연결 상태를 확인하세요.') for label in batch)
+        async def save(index,label):
+            items[index]=await fetch(label)
+        await collector.parallel(*(save(index,label) for index,label in enumerate(batch,start)))
 
 
 async def _live(bundle, labels, items):
@@ -94,7 +102,7 @@ async def _live(bundle, labels, items):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
     async def connect():
-        async with httpx.AsyncClient(timeout=35,follow_redirects=True) as http:
+        async with collector.hub_client() as http:
             async with streamable_http_client(collector.ENDPOINT,http_client=http) as streams:
                 async with ClientSession(*streams[:2]) as session:
                     await asyncio.wait_for(session.initialize(),30)
@@ -113,9 +121,13 @@ async def collect_context(bundle, mode):
     items = []
     if labels:
         try:
-            await asyncio.wait_for(_live(bundle,labels,items),TOTAL_TIMEOUT)
+            await asyncio.wait_for(_live(bundle,labels,items),AUTO_LIMIT if mode=="auto" else TOTAL_TIMEOUT)
         except Exception:
             pass
         for label in labels[len(items):]:
             items.append(_item(label,'failed',reason='연결 실패 또는 전체 조회 시간 제한.'))
+    wait=collector.remaining()
+    if wait:
+        for item in items:
+            if item['status']=='failed':item['reason']=f'건축HUB 요청 제한 중 · 약 {wait}초 후 재확인하세요.'
     return {'mode':mode,'items':items}

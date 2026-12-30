@@ -19,6 +19,43 @@ GUIDE='''Building Atlas MCP — 사용 규칙
 '''
 
 GUIDE += PROCESS
+GUIDE = '건물 조회는 atlas_lookup, 조사 준비는 atlas_prepare_inspection을 실제 호출하세요. 도로명은 atlas_address_candidates로 지번 확인 후 진행하세요. HTML은 자동 저장하고 기본 브라우저 열기를 요청합니다. html_path를 안내하고 열기 요청을 화면 표시 성공으로 단정하지 마세요.\n'+GUIDE
+
+def present(service, result, artifacts, enabled):
+ import os, hashlib, re, html, uuid
+ from pathlib import Path
+ if not artifacts:
+  return {**result,'browser_status':'no_html'}
+ folder=service.exports.absolute()
+ def validate(a):
+  key=a['artifact_id']
+  if not re.fullmatch('[0-9a-f]{32}',key):raise ValueError('잘못된 출력 ID')
+  path=folder/(key+'.html')
+  if path!=Path(a['path']) or path.resolve()!=path or not path.is_file() or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!=a['sha256']:
+   raise ValueError('HTML 경로 또는 내용이 달라졌습니다.')
+  return path
+ paths=[validate(a) for a in artifacts]
+ target=paths[0]
+ if len(result.get('results', []))>1:
+  links=[]
+  for row in result['results']:
+   label=html.escape(str(row['name']))+' · '+html.escape(str(row['building_pk']))
+   a=row['artifact']
+   links.append('<li>'+('<a href="'+validate(a).name+'">'+label+' 열기</a>' if a else label+' 출력 실패')+'</li>')
+  text='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>빌딩 아틀라스 | 동별 조사자료</title><style>body{max-width:720px;margin:8vh auto;padding:20px;color:#143853;font:17px/1.8 Malgun Gothic,sans-serif}a{display:block;padding:14px;color:#045690;background:#eef6fc;margin:8px 0}strong{color:#007557}</style><strong>빌딩 아틀라스 / 조사 준비 초안</strong><h1>'+html.escape(str(result['query_address']))+'</h1><p>전체 '+str(len(links))+'동 중 '+str(len(paths))+'동 출력 · 조사할 동을 선택하세요.</p><ol>'+''.join(links)+'</ol><p>설치 및 작동 여부와 법적 의무는 미확인입니다. 다른 동과 이전 메모가 포함될 수 있습니다. 공유 전 전체 내용을 확인하세요.</p></html>'
+  target=folder/(uuid.uuid4().hex+'.html')
+  try:
+   with target.open('x',encoding='utf8') as f:f.write(text)
+  except OSError:
+   return {**result,'browser_status':'index_failed','html_path':None,'notice':'목록 생성 실패. html_paths에서 동별 파일을 여세요.'}
+ result={**result,'html_path':str(target),'browser_status':'saved_only'}
+ if enabled and os.name=='nt':
+  try:
+   os.startfile(str(target),'open')
+   result['browser_status']='open_requested'
+  except (OSError,NotImplementedError):
+   result.update(browser_status='open_failed',notice='자동 열기 실패. html_path 파일을 직접 여세요.')
+ return result
 
 def inspection_rules(fn):
  fn.__doc__ += "\n" + RULE
@@ -39,9 +76,10 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   return service.get_enrichment(snapshot_id,building_pk)
  @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
  @inspection_rules
- async def atlas_prepare_inspection(address:str,arch_mode:str="auto")->dict:
-  """arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 주소만으로 안전조사용 준비자료를 만듭니다. ‘방화동 830-1 안전조사용 준비자료 만들어줘’ 등 짧은 요청의 기본 도구. 실조회→원천검증→동별 조사 건→설치·성능 미확인 초기화→빌딩 아틀라스 HTML 내보내기를 한 번에 수행합니다. 도구순서·관리PK·HTML 형식을 사용자에게 요구하지 마세요. 반복 호출은 새 조사 건 생성; partial/failed는 숨기지 않습니다."""
-  return await service.prepare_inspection(address,arch_mode)
+ async def atlas_prepare_inspection(address:str,arch_mode:str="auto",open_html:bool=True)->dict:
+  """HTML 자동 저장 및 브라우저 열기(저장만: open_html=false). arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 주소만으로 안전조사용 준비자료를 만듭니다. ‘방화동 830-1 안전조사용 준비자료 만들어줘’ 등 짧은 요청의 기본 도구. 실조회→원천검증→동별 조사 건→설치·성능 미확인 초기화→빌딩 아틀라스 HTML 내보내기를 한 번에 수행합니다. 도구순서·관리PK·HTML 형식을 사용자에게 요구하지 마세요. 반복 호출은 새 조사 건 생성; partial/failed는 숨기지 않습니다."""
+  result=await service.prepare_inspection(address,arch_mode)
+  return present(service,result,[r['artifact'] for r in result['results'] if r['artifact']],open_html)
  @server.tool(annotations=write)
  def atlas_import_fire_pack(pack:dict)->dict:
   """공식근거 작성자 검토팩 저장. schema_version=1, snapshot_id/source_sha256/building_pk 결속, revision은 이전+1. 원천·기존 조사 건은 변경하지 않음. 설치의무 자동판정 아님."""
@@ -56,9 +94,11 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   return service.status()
  @server.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=True))
  @inspection_rules
- async def atlas_lookup(address:str,arch_mode:str="auto",expected_road:str|None=None,expected_name:str|None=None)->dict:
-  """arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 일반 지번주소를 공개 건축HUB MCP에서 실조회·검증하여 로컬 불변 조회본으로 저장합니다. 기본개요·필지 인허가와 집합건물의 전유부·전유공용면적을 추가 조회합니다. 필지 허가는 동별 허가로 간주하지 마세요. 주소 외 조사기록은 전송하지 않습니다. 장애를 빈 결과·캐시로 대체하지 않습니다."""
-  return await service.lookup(address,arch_mode,expected_road,expected_name)
+ async def atlas_lookup(address:str,arch_mode:str="auto",expected_road:str|None=None,expected_name:str|None=None,open_html:bool=True)->dict:
+  """HTML 자동 저장 및 브라우저 열기(저장만: open_html=false). arch_mode: auto 조건별 ArchHub 보조조회, full 필지 상세·선택적 공식 API 대조, off 기본 대장만. arch_summary는 필지 참고용이며 법령 검토 완료나 동별 변경 확정이 아닙니다. 일반 지번주소를 공개 건축HUB MCP에서 실조회·검증하여 로컬 불변 조회본으로 저장합니다. 기본개요·필지 인허가와 집합건물의 전유부·전유공용면적을 추가 조회합니다. 필지 허가는 동별 허가로 간주하지 마세요. 주소 외 조사기록은 전송하지 않습니다. 장애를 빈 결과·캐시로 대체하지 않습니다."""
+  result=await service.lookup(address,arch_mode,expected_road,expected_name)
+  artifact=service.export_html(result.get('snapshot_id') or result['id'])
+  return present(service,{**result,'artifact':artifact},[artifact],open_html)
  @server.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=True))
  async def atlas_address_candidates(query:str,verify:bool=False)->dict:
   """공개 건물명 또는 도로명과 번호를 dorojuso.kr로 전송하여 지번 후보를 찾습니다. 개인정보·조사 내용 금지. verify=True이면 첫 화면 단일 일치만 건축HUB로 대조합니다. 복수 후보는 사용자 확인, title_match도 동과 범위 재확인 필요. 자동 저장하지 않습니다."""
@@ -98,9 +138,10 @@ def create_server(data_dir=None,*,incident_provider=fetch_incident_lane,law_prov
   """작성자 현장기록 수정. patch: reviewed(bool), installation(unknown/present/absent), performance(unknown/not_tested/normal/fault), note(str). 최신 revision 필수; 충돌은 거부. 적합·기관승인 자동확정 없음."""
   return service.update_check(case_id,item_id,expected_revision,patch)
  @server.tool(annotations=write)
- def atlas_export_html(snapshot_id:str,case_id:str|None=None)->dict:
-  """검증된 대장과 선택 조사기록을 실제 빌딩 아틀라스 단일 HTML로 저장. 출력은 사용자 데이터 폴더 안에 한정. 개인자료 포함 여부 주의."""
-  return service.export_html(snapshot_id,case_id)
+ def atlas_export_html(snapshot_id:str,case_id:str|None=None,open_html:bool=True)->dict:
+  """브라우저 자동 열기(저장만: open_html=false). 검증된 대장과 선택 조사기록을 실제 빌딩 아틀라스 단일 HTML로 저장. 출력은 사용자 데이터 폴더 안에 한정. 개인자료 포함 여부 주의."""
+  artifact=service.export_html(snapshot_id,case_id)
+  return present(service,artifact,[artifact],open_html)
  @server.resource('atlas://guide',mime_type='text/plain')
  def guide()->str:return GUIDE
  @server.resource('atlas://exports/{artifact_id}',mime_type='text/html')

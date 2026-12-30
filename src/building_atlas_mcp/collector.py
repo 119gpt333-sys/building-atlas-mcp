@@ -52,15 +52,30 @@ async def collect_pages(call,base,typ,page_size=100,*,kind='ledger',expected=Non
   if not p['rows']:raise LookupFailure(label,page,'format','전체건수 도달 전 빈 페이지')
  raise LookupFailure(label,page,'format','페이지 안전상한 초과')
 
+async def parallel(*jobs):
+ # Groups contain at most four independent reads. Drain before leaving the MCP session.
+ tasks=[asyncio.create_task(job) for job in jobs]
+ try:
+  return await asyncio.gather(*tasks)
+ finally:
+  for task in tasks:
+   if not task.done():task.cancel()
+  await asyncio.gather(*tasks,return_exceptions=True)
+
 async def supplement(call,b):
  from .public_ledger import requested, checked_rows
  items=[]
  # Bound collection cost; never export a truncated or mismatched page set.
  budget=min(2*1024*1024,8*1024*1024-len(json.dumps(b,ensure_ascii=False).encode())-32768)
- for kind,typ in requested(b):
+ async def fetch(kind,typ):
+  try:return await collect_pages(call,b['region'],typ,kind=kind,expected=b.get('resolved_address'))
+  except (ValueError,TypeError,KeyError,TimeoutError,ConnectionError) as exc:return exc
+ specs=requested(b)
+ results=await parallel(*(fetch(*spec) for spec in specs))
+ for (kind,typ),src in zip(specs,results,strict=True):
   item={'kind':kind,'type':typ,'status':'failed','pages':[]}
   try:
-   src=await collect_pages(call,b['region'],typ,kind=kind,expected=b.get('resolved_address'))
+   if isinstance(src,Exception):raise src
    got={**item,'pages':src['pages'],'status':'ok' if src['total'] else 'empty'}
    size=len(json.dumps(got,ensure_ascii=False).encode())
    if size>budget:
@@ -133,6 +148,27 @@ async def empty_diagnostic(call,base,expected,aggregate,aggregates=()):
         'network':'통신 실패','limit':'첫 페이지 한도 초과','api_error':'API 오류'}.get(status,'검증 보류')
  return LookupFailure('표제부',1,'empty',f'표제부 조회 결과 0건 · 건물 부재를 뜻하지 않습니다. 총괄표제부 {aggregate}건 · 대장 기본개요 {basic}{extra} · 공공데이터포털 직접 조회: {label}. 대표지번·부속지번과 발급본을 대조하세요.')
 
+LOOKUP_LIMIT=25
+import math,time
+_until=0
+def remaining():
+ return max(0,math.ceil(_until-time.monotonic()))
+def check_limit():
+ wait=remaining()
+ if wait:raise LookupFailure('건축HUB',None,'rate_limit',f'요청 한도 도달 · 약 {wait}초 후 다시 조회하세요.')
+async def before_send(request):
+ check_limit()
+async def observe(response):
+ global _until
+ if response.status_code==429:
+  value=response.headers.get('retry-after','').strip()
+  delay=int(value) if re.fullmatch('[0-9]{1,8}',value) else 60
+  _until=max(_until,time.monotonic()+max(1,delay))
+def hub_client():
+ import httpx
+ check_limit()
+ return httpx.AsyncClient(timeout=35,follow_redirects=True,event_hooks={'request':[before_send],'response':[observe]})
+
 async def lookup(address,*,photos=True,diagnose_empty=False):
  from mcp import ClientSession
  from mcp.client.streamable_http import streamable_http_client
@@ -142,12 +178,12 @@ async def lookup(address,*,photos=True,diagnose_empty=False):
  async def read(session):
   nonlocal source,page
   async def call(name,args):
-   nonlocal source,page
    source=('인허가 ' if args.get('kind')=='permit' else '')+args.get('type_name','지역 검색')
    page=args.get('page')
    async def request():
     return response_text(await asyncio.wait_for(session.call_tool(name,args),35))
    return await retry_call(request,source,page)
+  source,page='지역 검색',None
   region=await call('find_region',{'keyword':address,'limit':20})
   candidates=region_matches(address.rsplit(None,1)[0],region)
   if len(candidates)!=1:raise LookupFailure(source,None,'address','지역 후보가 하나가 아닙니다. 시·군·구·동을 확인하세요.')
@@ -155,13 +191,15 @@ async def lookup(address,*,photos=True,diagnose_empty=False):
   if not parts or parts[-1]!=tokens[-1] or any(x not in parts for x in tokens):raise LookupFailure(source,None,'address','입력 주소와 조회 지역 불일치')
   expected=' '.join(parts)+' '+bun+('-'+ji if ji else '')+'번지'
   base={'sigungu_code':sigungu,'bdong_code':bdong,'bun':bun,'ji':ji}
-  sources=[]
-  for typ in TYPES:
-   item=await collect_pages(call,base,typ,expected=expected)
-   if typ=='표제부' and not item['rows']:
+  source='대장 조회'
+  async def group(types):
+   return await parallel(*(collect_pages(call,base,t,expected=expected) for t in types))
+  sources=await group(TYPES[:2])
+  typ='표제부'
+  if not sources[1]['rows']:
     if diagnose_empty:raise await empty_diagnostic(call,base,expected,sources[0]['total'],sources[0]['rows'])
     raise LookupFailure(typ,1,'empty','표제부 조회 결과 0건 · 건물 부재를 뜻하지 않습니다. arch_mode=full로 추가 대조하거나 대표지번과 부속지번을 확인하세요.')
-   sources.append(item)
+  sources.extend(await group(TYPES[2:]))
   source,page='원천 대조',None
   try:b=core_bundle(address,base,region,sources)
   except ValueError as e:raise LookupFailure(source,None,'validation',str(e)) from None
@@ -171,16 +209,21 @@ async def lookup(address,*,photos=True,diagnose_empty=False):
   nonlocal source,page
   source,page='건축HUB 연결',None
   try:
-   async with httpx.AsyncClient(timeout=35,follow_redirects=True) as http:
+   async with hub_client() as http:
     async with streamable_http_client(ENDPOINT,http_client=http) as streams:
      async with ClientSession(*streams[:2]) as session:
       await asyncio.wait_for(session.initialize(),30)
       return await read(session)
   except Exception as e:
+   check_limit()
    failure=classify(e,source,page)
    if source=='건축HUB 연결' and failure.retryable:raise ConnectionError() from None
    raise failure from None
- b=await retry_call(connect,source,page)
+ try:
+  async with asyncio.timeout(None if diagnose_empty else LOOKUP_LIMIT):
+   b=await retry_call(connect,source,page)
+ except TimeoutError:
+  raise LookupFailure(source,page,'deadline','대장 조회 시간 제한 초과 · 잠시 후 다시 조회하세요.') from None
  if photos:b['facade_search']=await facade_search(b)
  return b
 

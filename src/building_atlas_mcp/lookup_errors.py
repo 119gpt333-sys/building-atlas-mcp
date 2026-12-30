@@ -11,6 +11,7 @@ class LookupFailure(ValueError):
         self.attempts = attempts
         action = (f'통신 {attempts}회 시도 · 잠시 후 다시 조회하세요.' if self.retryable
                   else '자동 재시도 안 함 · 입력 주소와 건축HUB 원문을 확인하세요.')
+        if code=='rate_limit':action='자동으로 다시 요청하지 않습니다.'
         where = source + (f' {page}페이지' if page else '')
         super().__init__(f'새 조회 실패 | {where} | {reason} | {action} 저장본으로 대체하지 않았습니다.')
 
