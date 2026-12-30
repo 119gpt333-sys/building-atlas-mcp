@@ -1,0 +1,1 @@
+{ "framework": "flask", "functions": { "app.py": { "maxDuration": 60, "includeFiles": "{src/building_atlas_mcp/assets/**,templates/**}", "excludeFiles": "{tests/**,.venv*/**}" } } }
