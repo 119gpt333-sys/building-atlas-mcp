@@ -37,7 +37,7 @@ def create_app(overrides=None):
 
     @app.after_request
     def headers(response):
-        response.headers.update({'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
+        response.headers.update({'Cache-Control': 'private, no-store', 'Referrer-Policy': 'same-origin',
                                  'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow',
                                  'X-Frame-Options': 'DENY'})
         response.headers.setdefault('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
