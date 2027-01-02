@@ -15,7 +15,7 @@ def _json(value):
             .replace('\u2028', '\\u2028').replace('\u2029', '\\u2029'))
 
 
-def render(bundle: dict, case: dict | None = None, fire_packs: list | None = None, *, snapshot_id: str | None = None, enrichments: list | None = None) -> str:
+def render(bundle: dict, case: dict | None = None, fire_packs: list | None = None, *, snapshot_id: str | None = None, enrichments: list | None = None, compact=False) -> str:
     """Return an HTML snapshot; never query, mutate evidence, or trust cached validation."""
     if not isinstance(bundle, dict) or not bundle.get('sources'):
         raise ValueError('원천자료 묶음이 필요합니다.')
@@ -66,4 +66,8 @@ def render(bundle: dict, case: dict | None = None, fire_packs: list | None = Non
     for key in values:
         if template.count(key) != 1:
             raise ValueError('템플릿 삽입점 불일치: ' + key)
+    if compact:
+        template = template.replace('<body>', '<body class="atlas-compact">', 1)
+        template = template.replace('</head>', '<style>' + (ASSETS / 'compact.css').read_text(encoding='utf-8') + '</style></head>', 1)
+        template = template.replace('</body>', '<script>' + (ASSETS / 'compact.js').read_text(encoding='utf-8') + '</script></body>', 1)
     return re.sub('|'.join(map(re.escape, values)), lambda m: values[m[0]], template)

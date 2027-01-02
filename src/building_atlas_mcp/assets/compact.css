@@ -1,0 +1,31 @@
+@media screen {
+body.atlas-compact{background:#f4f7fa}
+.atlas-compact .app:not([hidden]) .content{max-width:1120px;margin:auto;padding:20px clamp(12px,3vw,32px) 36px}
+.atlas-compact .topbar{gap:10px}
+.atlas-compact #compact-toggle{white-space:normal;min-height:40px}
+.atlas-compact:not(.atlas-expanded) .app:not([hidden]){display:block}
+.atlas-compact:not(.atlas-expanded) :is(.sidebar,.topbar .actions,.searchbar,#atlas-first-action,.hero .visual,.hero-meta,.hero .chip,.hero .identity-kicker,#metrics,#visit55-fast){display:none}
+.atlas-compact:not(.atlas-expanded) .workspace{margin:0;min-width:0}
+.atlas-compact:not(.atlas-expanded) .hero{display:block;min-height:0;padding:14px 18px;background:white;border:1px solid #d8e4ee;border-radius:10px;box-shadow:none}
+.atlas-compact:not(.atlas-expanded) .hero :is(h1,.hero-road,.hero-address){color:#183b59;margin:0;text-shadow:none}
+.atlas-compact:not(.atlas-expanded) .hero h1{font-size:clamp(20px,3vw,28px);line-height:1.35}
+.atlas-compact:not(.atlas-expanded) .subnav .tab:not(:is(#tab-overview,#tab-floors,#tab-fire,[aria-selected=true])){display:none}
+.atlas-compact:not(.atlas-expanded) .subnav .tabs{display:flex;overflow-x:auto;gap:4px}
+.atlas-compact:not(.atlas-expanded):has(#tab-overview[aria-selected=true]) #view{display:none}
+.atlas-compact:not(.atlas-expanded) .visit54{padding:clamp(12px,2vw,22px);border:1px solid #d8e4ee;border-top:3px solid #176c60;border-radius:10px;margin:8px 0 16px}
+.atlas-compact:not(.atlas-expanded):has(.visit54) .hero{display:none}
+.atlas-compact:not(.atlas-expanded) .visit54 > :is(b,.timeline58,.risk57){display:none}
+.atlas-compact:not(.atlas-expanded) .visit54 > h2{margin:0 0 4px;font-size:clamp(18px,2.5vw,24px)}
+.atlas-compact:not(.atlas-expanded) .visit54 > .history58{display:inline-block;width:auto;min-height:38px;margin:8px 0;background:#eef3f8;color:#214960;border-color:#d1dfeb}
+.atlas-compact:not(.atlas-expanded) .visit54 > .history58[aria-expanded=true] + .timeline58{display:block}
+.atlas-compact:not(.atlas-expanded) .visit54 .tri{grid-template-columns:minmax(170px,1fr) minmax(0,2fr);gap:8px;padding:7px}
+.atlas-compact:not(.atlas-expanded) .visit54 .tri :is(.why,.who > div){display:none}
+.atlas-compact:not(.atlas-expanded) .visit54 .tri > *{padding:6px 8px}
+.atlas-compact:not(.atlas-expanded) .visit54 .vr{margin:6px 0;border-radius:8px}
+.atlas-compact:not(.atlas-expanded) .visit54 .proof{padding:5px 12px}
+@media(max-width:600px){
+.atlas-compact:not(.atlas-expanded) .visit54 .tri{grid-template-columns:minmax(0,1fr)}
+.atlas-compact:not(.atlas-expanded) .visit54 > button.primary{margin:0 0 6px}
+.atlas-compact:not(.atlas-expanded) .subnav .tab{flex:0 0 auto;padding-inline:9px}
+}
+}

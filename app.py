@@ -123,7 +123,7 @@ def create_app(overrides=None):
         if data is None:
             return home('검색 주소와 건축물대장 표제부가 일치하지 않습니다. 대표 지번을 확인하세요.', 409, query=road)
         try:
-            report = render(data)
+            report = render(data, compact=True)
         except ValueError:
             return home('원천자료가 검증을 통과하지 못해 보고서를 만들지 않았습니다.', 422)
         if len(report.encode('utf-8')) > 4_000_000:
