@@ -4,17 +4,29 @@ import os
 import re
 from pathlib import Path
 import sys
+from secrets import token_urlsafe
 
 import httpx
 from flask import Flask, Response, abort, render_template, request
-from itsdangerous import BadData, URLSafeTimedSerializer
 
 # Vercel bundles the source tree even when the project is not installed as a wheel.
 sys.path.insert(0, str(Path(__file__).with_name('src')))
 
-from building_atlas_mcp import address_candidates, collector
+from building_atlas_mcp import collector
 from building_atlas_mcp.lookup_errors import LookupFailure
 from building_atlas_mcp.render import render
+
+
+def normalize_address(value):
+    aliases = dict(서울='서울특별시', 부산='부산광역시', 대구='대구광역시', 인천='인천광역시', 광주='광주광역시', 대전='대전광역시', 울산='울산광역시', 세종='세종특별자치시', 경기='경기도', 강원='강원특별자치도', 충북='충청북도', 충남='충청남도', 전북='전북특별자치도', 전남='전라남도', 경북='경상북도', 경남='경상남도', 제주='제주특별자치도')
+    parts = value.split()
+    if parts:
+        parts[0] = aliases.get(parts[0], parts[0])
+    return ' '.join(parts)
+
+
+def valid_address(address):
+    return re.fullmatch(r'[가-힣a-zA-Z0-9 .()·&-]{2,100}', address) and re.search('[가-힣]', address)
 
 
 def create_app(overrides=None):
@@ -31,8 +43,12 @@ def create_app(overrides=None):
         response.headers.setdefault('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         return response
 
-    def home(error='', status=200, candidates=()):
-        return render_template('atlas_search.html', error=error, candidates=candidates), status
+    def home(error='', status=200, query='', guide=''):
+        nonce = token_urlsafe(24)
+        return render_template('atlas_search.html', error=error, query=query, guide=guide, nonce=nonce), status, {
+            'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; "
+            f"script-src 'nonce-{nonce}' https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js; "
+            "frame-src https://postcode.map.kakao.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}
 
     @app.before_request
     def guard():
@@ -54,39 +70,43 @@ def create_app(overrides=None):
     def index():
         return home()
 
-    async def collect(address, candidate):
+    async def collect(address, road, region_code):
         async with asyncio.timeout(42):
-            if candidate is None:
-                try:
-                    collector.address_parts(address)
-                except ValueError:
-                    return 'candidates', (await address_candidates.search(address))['candidates']
-            bundle = await collector.lookup(candidate['lot'] if candidate else address, photos=False)
-            if candidate:
+            bundle = await collector.lookup(address, photos=False)
+            if road:
                 region = bundle['region']
-                titles = next(s['rows'] for s in bundle['sources'] if s['type'] == '표제부')
-                keys = collector.match_titles(titles, candidate['road'], candidate.get('name') if address == candidate.get('name') else None)
-                if not keys or region['sigungu_code'] + region['bdong_code'] != candidate['region_code']:
-                    return 'conflict', None
-            return 'report', bundle
+                titles = next((s['rows'] for s in bundle['sources'] if s['type'] == '표제부'), [])
+                normalized = [{**t, '도로명대지위치': normalize_address(t.get('도로명대지위치') or '')} for t in titles]
+                if region['sigungu_code'] + region['bdong_code'] != region_code or not collector.match_titles(normalized, road, None):
+                    return None
+            return bundle
 
     @app.post('/lookup')
     def lookup():
-        serializer = URLSafeTimedSerializer(app.config['ATLAS_WEB_SIGNING_KEY'], salt='atlas-web-address-candidate-v1')
-        if set(request.form) == {'candidate'} and len(request.form.getlist('candidate')) == 1:
-            try:
-                address, candidate = serializer.loads(request.form['candidate'], max_age=600)
-            except (BadData, ValueError):
-                return home('주소 선택이 만료되었습니다. 주소를 다시 검색하세요.', 400)
-        elif set(request.form) == {'address'} and len(request.form.getlist('address')) == 1:
-            address = ' '.join(request.form['address'].split())
-            candidate = None
+        fields = set(request.form)
+        if any(len(request.form.getlist(k)) != 1 or len(request.form[k]) > 100 for k in fields):
+            return home('주소 입력 형식이 올바르지 않습니다.', 400)
+        road = region_code = ''
+        if fields == {'address'}:
+            address = normalize_address(request.form['address'])
+        elif fields == {'lot', 'road', 'region_code'}:
+            address = normalize_address(request.form['lot'])
+            road = normalize_address(request.form['road'])
+            region_code = request.form['region_code']
+            if not valid_address(road) or not re.fullmatch(r'.+(?:로|길) [1-9][0-9]*(?:-[1-9][0-9]*)?', road) or not re.fullmatch(r'[0-9]{10}', region_code):
+                return home('검색 결과의 도로명주소 또는 법정동 코드가 올바르지 않습니다.', 400)
         else:
             return home('주소를 하나만 입력하세요.', 400)
-        if not re.fullmatch(r'[가-힣a-zA-Z0-9 .()·&-]{2,100}', address) or not re.search('[가-힣]', address):
+        if not valid_address(address):
             return home('공개 건물명 또는 주소를 2~100자로 입력하세요.', 400)
         try:
-            mode, data = asyncio.run(collect(address, candidate))
+            collector.address_parts(address)
+        except ValueError:
+            if road:
+                return home('검색 결과에 일반 지번주소가 없습니다. 대표 지번을 확인하세요.', 422, query=road)
+            return home(query=address, guide='도로명주소나 건물명은 아래 주소 검색에서 결과를 선택하세요.')
+        try:
+            data = asyncio.run(collect(address, road, region_code))
         except TimeoutError:
             return home('조회 시간이 초과되었습니다. 잠시 후 다시 시도하세요.', 504)
         except LookupFailure as exc:
@@ -100,12 +120,8 @@ def create_app(overrides=None):
             return home('건축물대장 조회 또는 원천 검증에 실패했습니다. 이전 자료로 대체하지 않았습니다.', 502)
         except (httpx.HTTPError, ValueError, OSError):
             return home('주소 검색 또는 원천 조회에 실패했습니다. 잠시 후 다시 시도하세요.', 502)
-        if mode == 'conflict':
-            return home('검색 주소와 건축물대장 표제부가 일치하지 않습니다.', 409)
-        if mode == 'candidates':
-            if not data:
-                return home('주소 후보가 없습니다. 시·군·구를 포함하거나 일반 지번주소를 입력하세요.', 422)
-            return home(candidates=[{**c, 'selection': serializer.dumps([address, c])} for c in data])
+        if data is None:
+            return home('검색 주소와 건축물대장 표제부가 일치하지 않습니다. 대표 지번을 확인하세요.', 409, query=road)
         try:
             report = render(data)
         except ValueError:

@@ -1,3 +1,59 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>빌딩 아틀라스 · 주소 조회</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#142d45;font:17px/1.65 system-ui,sans-serif;word-break:keep-all}header{background:#fff;border-bottom:1px solid #dbe5ed;padding:16px max(20px,calc((100% - 880px)/2));font-weight:800;color:#154679}main{max-width:920px;margin:auto;padding:48px 20px}small{color:#14615b;font-weight:700}h1{font-size:clamp(30px,6vw,50px);line-height:1.2;margin:12px 0}section{padding:clamp(16px,4vw,28px);background:white;border:1px solid #dbe5ed;border-radius:14px;margin:26px 0}label{display:block;font-weight:bold;margin-bottom:8px}input,button{font:inherit;padding:12px 16px;min-height:48px;border:1px solid #91a6b7;border-radius:8px}input{width:100%;min-width:0}button{background:#155398;color:white;font-weight:bold;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #146e68;outline-offset:3px}.line{display:grid;grid-template-columns:1fr auto;gap:10px}.hint{font-size:14px;color:#465d6c}.warn{border-left:4px solid #a34415;padding-left:12px}li{margin:12px 0;overflow-wrap:anywhere}@media(max-width:460px){.line{grid-template-columns:1fr}}
-</style><header>빌딩 아틀라스 <small> / RC17 웹</small></header><main><small>화재안전조사 사전 준비</small><h1>주소로 건축물<br>점검요령 열기</h1><p>공개 건축물대장을 조회해 기존 아틀라스 화면에 연혁, 소방시설 예비검토 및 현장 점검 순서를 표시합니다.</p><section aria-label="주소 조회"><form method="post" action="/lookup"><label for="address">공개 건축물 주소</label><div class="line"><input id="address" name="address" maxlength="100" required autocomplete="off" placeholder="시·군·구를 포함한 도로명 또는 일반 지번" aria-describedby="privacy"><button>주소 조회</button></div><p id="privacy" class="hint">입력 주소는 도로명 검색 제공처(dorojuso.kr) 또는 건축HUB 조회 제공처로 전송됩니다. 개인정보나 사내 메모는 입력하지 마세요. 이 서비스는 조회 이력을 별도 DB에 저장하지 않습니다.</p></form>{% if error %}<p class="warn" role="alert">{{error}}</p>{% endif %}{% if candidates %}<h2>주소 후보 선택</h2><ul>{% for c in candidates %}<li><form method="post" action="/lookup"><p><strong>{{c.road}}</strong><br>{{c.lot}}{% if c.name %} · {{c.name}}{% endif %}</p><button type="submit" name="candidate" value="{{c.selection}}">이 주소의 대장 확인</button></form></li>{% endfor %}</ul>{% endif %}</section><p class="hint">공식 발급본이나 법적 확정 판정이 아닙니다. 실제 설치·작동은 승인도면과 현장에서 확인하세요. Windows 조사 DB와는 연결되지 않습니다.</p></main></html>
+dialog{width:min(92vw,530px);padding:16px;border:1px solid #91a6b7;border-radius:10px}dialog::backdrop{background:#142d4570}#postcode-frame{height:min(55vh,450px);margin-top:8px}#postcode-open{margin-top:8px}</style><header>빌딩 아틀라스 <small> / RC17 웹</small></header><main><small>화재안전조사 사전 준비</small><h1>주소로 건축물<br>점검요령 열기</h1><p>공개 건축물대장을 조회해 기존 아틀라스 화면에 연혁, 소방시설 예비검토 및 현장 점검 순서를 표시합니다.</p><section aria-label="주소 조회"><form method="post" action="/lookup"><label for="address">공개 건축물 주소</label><div class="line"><input id="address" name="address" maxlength="100" value="{{query}}" required autocomplete="off" placeholder="시·군·구를 포함한 도로명 또는 일반 지번" aria-describedby="privacy"><button>주소 조회</button></div><p id="privacy" class="hint">카카오 주소 검색을 누르면 검색어가 카카오에 전송됩니다. 대장 조회 시 주소는 건축HUB 제공처에 전송됩니다. 개인정보나 사내 메모는 입력하지 마세요. 이 서비스는 조회 이력을 별도 DB에 저장하지 않습니다.</p></form>{% if error %}<p class="warn" role="alert">{{error}}</p>{% endif %}{% if guide %}<p>{{guide}}</p>{% endif %}
+<button id="postcode-open" type="button">카카오 주소 검색</button><p id="postcode-status" role="status"></p>
+<noscript><p>도로명 검색에는 자바스크립트가 필요합니다. 일반 지번주소는 직접 조회할 수 있습니다.</p></noscript>
+<dialog id="postcode-dialog" aria-label="카카오 주소 검색"><form method="dialog"><button>닫기</button></form><div id="postcode-frame"></div></dialog>
+<form id="postcode-selection" hidden method="post" action="/lookup"><input type="hidden" name="lot"><input type="hidden" name="road"><input type="hidden" name="region_code"><p id="postcode-choice"></p><button>선택한 주소의 대장 확인</button></form>
+<script nonce="{{nonce}}">
+(() => {
+ const open = document.querySelector('#postcode-open');
+ const input = document.querySelector('#address');
+ const dialog = document.querySelector('#postcode-dialog');
+ const frame = document.querySelector('#postcode-frame');
+ const status = document.querySelector('#postcode-status');
+ const form = document.querySelector('#postcode-selection');
+ const choice = document.querySelector('#postcode-choice');
+ const ctor = () => window.kakao?.Postcode || window.daum?.Postcode;
+ let loading;
+ const reset = () => { form.hidden = true; form.reset(); choice.textContent = ''; };
+ input.addEventListener('input', reset);
+ dialog.addEventListener('close', () => frame.replaceChildren());
+ function load() {
+   if (ctor()) return Promise.resolve(ctor());
+   if (!loading) loading = new Promise((resolve, reject) => {
+     const sdk = document.createElement('script');
+     sdk.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+     sdk.referrerPolicy = 'no-referrer';
+     const timer = setTimeout(fail, 8000);
+     function fail() { clearTimeout(timer); sdk.remove(); reject(new Error('SDK unavailable')); }
+     sdk.onload = () => { clearTimeout(timer); if (ctor()) resolve(ctor()); else fail(); };
+     sdk.onerror = fail;
+     document.head.append(sdk);
+   }).catch(err => { loading = null; throw err; });
+   return loading;
+ }
+ open.addEventListener('click', async () => {
+   reset(); open.disabled = true; status.textContent = '주소 검색을 여는 중입니다.';
+   try {
+     const Postcode = await load();
+     frame.replaceChildren(); dialog.showModal();
+     new Postcode({width:'100%', height:'100%', oncomplete(data) {
+       const text = value => typeof value === 'string' ? value.trim() : '';
+       const lot = text(data.jibunAddress || data.autoJibunAddress);
+       const road = text(data.roadAddress || data.autoRoadAddress);
+       const code = text(data.bcode);
+       if (lot && road && lot !== road && lot.length <= 100 && road.length <= 100 && /^[0-9]{10}$/.test(code)) {
+         form.elements.lot.value = lot; form.elements.road.value = road; form.elements.region_code.value = code;
+         choice.textContent = road + ' · ' + lot; form.hidden = false;
+       } else status.textContent = '도로명·지번을 함께 확인할 수 없습니다. 일반 지번주소를 직접 입력하세요.';
+       dialog.close();
+     }}).embed(frame, {q: input.value.trim()});
+     status.textContent = '';
+   } catch {
+     if (dialog.open) dialog.close();
+     status.textContent = '주소 검색을 열 수 없습니다. 일반 지번주소를 직접 입력하세요.';
+   } finally { open.disabled = false; }
+ });
+})();
+</script></section><p class="hint">공식 발급본이나 법적 확정 판정이 아닙니다. 실제 설치·작동은 승인도면과 현장에서 확인하세요. Windows 조사 DB와는 연결되지 않습니다.</p></main></html>
